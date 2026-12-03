@@ -114,7 +114,7 @@
   main .L{left:calc((50% - 380px)/2);translate:-50% 0} main .R{right:calc((50% - 380px)/2);translate:50% 0}
   .hang.m{display:none;right:16px}
   @media(max-width:1179px){.hang.L,.hang.R{display:none}.hang.m{display:flex}}
-  /* ---------- margin patterns (drawn in as you scroll) and fireworks ---------- */
+  /* ---------- margin patterns (drawn in as you scroll) ---------- */
   main section>.wrap{position:relative;z-index:1}
   .pat{position:absolute;top:0;bottom:0;width:calc(50% - 392px);overflow:hidden;pointer-events:none;z-index:0}
   .pat.pl{left:0;-webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.12) 100%)}
@@ -127,25 +127,20 @@
     .pat.pl{display:none}
     .pat.pr{width:230px;height:200px;bottom:auto;-webkit-mask-image:radial-gradient(ellipse at 100% 0,#000 0,rgba(0,0,0,.5) 40%,transparent 72%);mask-image:radial-gradient(ellipse at 100% 0,#000 0,rgba(0,0,0,.5) 40%,transparent 72%)}
   }
-  .fw{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;fill:none;stroke-width:1.4;stroke-linecap:round}
-  .fw line{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:fw-ray 2.2s cubic-bezier(.2,.6,.3,1) var(--fd,0s) forwards}
-  .fw circle{opacity:0;animation:fw-dot 2.2s ease-out var(--fd,0s) forwards}
-  @keyframes fw-ray{0%{stroke-dashoffset:1;opacity:0}12%{opacity:.95}55%{stroke-dashoffset:0;opacity:.8}100%{stroke-dashoffset:-1;opacity:0}}
-  @keyframes fw-dot{0%,45%{opacity:0}60%{opacity:.9}100%{opacity:0;transform:translateY(9px)}}
   .furin .tz{transform-box:fill-box;transform-origin:50% 0}
   .motion .furin .tz{animation:sway 2.6s ease-in-out infinite alternate}
   .fret{height:13px;margin-bottom:22px;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='13'%3E%3Cpath d='M0 12H22V1H6V8H15V4.5' fill='none' stroke='%23D9A441' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/26px 13px round no-repeat}
   @media(prefers-reduced-motion:reduce){.hang{animation:none!important}}
   /* ---------- ASCII animals (github.com/DesignerStephen1/ascii-animals, MIT): one species in each section's margins, koi in the footer pond ---------- */
   .aa{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .aa-koi{opacity:.9;cursor:pointer;-webkit-mask-image:linear-gradient(transparent 72px,#000 128px,#000 206px,transparent 244px);mask-image:linear-gradient(transparent 72px,#000 128px,#000 206px,transparent 244px)}
+  .aa-koi{opacity:.9;cursor:pointer;-webkit-mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px);mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px)}
   /* section animals keep to the side margins, below the hanging decorations, and slip under the text column */
   .aa-sec{z-index:0;opacity:.7;display:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 470px),transparent calc(50% - 395px),transparent calc(50% + 395px),#000 calc(50% + 470px)),linear-gradient(transparent 250px,#000 380px);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 calc(50% - 470px),transparent calc(50% - 395px),transparent calc(50% + 395px),#000 calc(50% + 470px)),linear-gradient(transparent 250px,#000 380px);mask-composite:intersect}
   .aa-sec[data-animal="koi"]{opacity:.8}
   @media(min-width:1180px){.aa-sec{display:block}}
   footer .wrap{position:relative;pointer-events:none}
   footer .note{opacity:.6}
-  footer{position:relative;padding:250px 0 44px;font-size:15px;color:#9AA0A6;background-color:var(--ink)}
+  footer{position:relative;padding:210px 0 44px;font-size:15px;color:#9AA0A6;background-color:var(--ink)}
 
   @media(max-width:720px){
     .tiles{grid-template-columns:1fr 1fr}
@@ -155,9 +150,9 @@
     section{padding:56px 0}
     .hero{padding:64px 0 72px}
     .hero img{width:68px;height:68px}
-    footer{padding-top:220px}
+    footer{padding-top:190px}
     footer .note{display:block;margin-top:2px} footer .dot{display:none}
-    .aa-koi{-webkit-mask-image:linear-gradient(transparent 64px,#000 112px,#000 178px,transparent 214px);mask-image:linear-gradient(transparent 64px,#000 112px,#000 178px,transparent 214px)}
+    .aa-koi{-webkit-mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px);mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px)}
     .rows .top{flex-direction:column;gap:0}
     .tiles{grid-template-columns:1fr}
     .track{--fade:34px}
@@ -379,7 +374,7 @@
   </section>
 </main>
 
-<footer><canvas class="aa aa-koi" aria-hidden="true"></canvas><svg class="fw" aria-hidden="true"></svg><i class="edge" style="--prev:var(--c-outside);--tx:-880px" aria-hidden="true"></i><div class="wrap"><div class="fret" aria-hidden="true"></div>© 2026 Austin Liu<span class="note"><span class="dot"> · </span>tap the water to feed the koi</span></div></footer>
+<footer><canvas class="aa aa-koi" aria-hidden="true"></canvas><i class="edge" style="--prev:var(--c-outside);--tx:-880px" aria-hidden="true"></i><div class="wrap"><div class="fret" aria-hidden="true"></div>© 2026 Austin Liu<span class="note"><span class="dot"> · </span>tap the water to feed the koi</span></div></footer>
 <script src="ascii-animals.js" defer></script>
 
 <script>
@@ -501,34 +496,11 @@
     build();
   })();
 
-  // fireworks: now and then a thin burst in the night sky over the footer pond
-  (function(){
-    var foot=document.querySelector('footer'), svg=foot&&foot.querySelector('.fw');
-    if(!svg||!document.documentElement.classList.contains('motion')) return;
-    var NS='http://www.w3.org/2000/svg', cols=['#E9C46A','#E9C46A','#E8776B','#F5F4EF'], seen=false;
-    new IntersectionObserver(function(e){ seen=e[0].isIntersecting; },{threshold:.3}).observe(foot);
-    function burst(){
-      if(seen&&!document.hidden){
-        var W=foot.clientWidth, small=W<700;
-        var R=(small?20:28)+Math.random()*(small?10:18), top=28+R, bot=top+(small?22:38);
-        var cx=R+16+Math.random()*(W-2*R-32), cy=top+Math.random()*(bot-top);
-        var g=document.createElementNS(NS,'g'), n=14+Math.floor(Math.random()*6), col=cols[Math.floor(Math.random()*cols.length)], a0=Math.random()*6.28;
-        for(var i=0;i<n;i++){ var a=a0+i*6.283/n, r1=R*(.85+Math.random()*.25), c=Math.cos(a), s=Math.sin(a), l=document.createElementNS(NS,'line'), fd=(Math.random()*.1).toFixed(2)+'s';
-          l.setAttribute('x1',(cx+c*R*.18).toFixed(1)); l.setAttribute('y1',(cy+s*R*.18).toFixed(1)); l.setAttribute('x2',(cx+c*r1).toFixed(1)); l.setAttribute('y2',(cy+s*r1+r1*.06).toFixed(1));
-          l.setAttribute('pathLength','1'); l.setAttribute('stroke',col); l.style.setProperty('--fd',fd); g.appendChild(l);
-          if(i%2){ var d=document.createElementNS(NS,'circle'); d.setAttribute('cx',(cx+c*r1*1.1).toFixed(1)); d.setAttribute('cy',(cy+s*r1*1.1+r1*.08).toFixed(1)); d.setAttribute('r',1.5); d.setAttribute('fill',col); d.setAttribute('stroke','none'); d.style.setProperty('--fd',fd); g.appendChild(d); } }
-        svg.appendChild(g); setTimeout(function(){ g.remove(); },2600);
-      }
-      setTimeout(burst,2000+Math.random()*2600);
-    }
-    setTimeout(burst,700);
-  })();
-
   // ASCII animals: koi in the footer pond (tap the water to feed them), and one species living in each section's side margins
   document.addEventListener('DOMContentLoaded',function(){
     if(!window.AsciiAnimals) return;
     var k=document.querySelector('.aa-koi');
-    try{ if(k) AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.85:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
+    try{ if(k) AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.7:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
     // margins only exist from 1180px up, so the section animals wait until the window is that wide
     var SEC={crabs:{bg:[251,248,241],n:6,t:{direction:0,size:1.35}}, butterflies:{bg:[242,232,211],n:6,t:{direction:20,size:1.05}},
              frogs:{bg:[227,234,224],n:5,t:{direction:0,size:1.15}}, koi:{bg:[216,227,236],n:6,t:{direction:0,size:1.35,speed:1.1}}}, started=false;
