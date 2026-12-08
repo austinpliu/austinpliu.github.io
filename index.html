@@ -134,7 +134,13 @@
   .motion .furin .tz{animation:sway 2.6s ease-in-out infinite alternate}
   .fret{height:13px;margin-bottom:22px;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='13'%3E%3Cpath d='M0 12H22V1H6V8H15V4.5' fill='none' stroke='%23D9A441' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/26px 13px round no-repeat}
   @media(prefers-reduced-motion:reduce){.hang{animation:none!important}}
-  /* ---------- ASCII animals (github.com/DesignerStephen1/ascii-animals, MIT): one species in each section's margins, koi in the footer pond ---------- */
+  /* ---------- plants in the side margins (flora.js): they sit under the animals and never reach the text column ---------- */
+  .flora{position:absolute;top:0;bottom:0;width:calc(50% - 392px);overflow:hidden;pointer-events:none;z-index:0;display:none}
+  .flora svg{display:block;overflow:visible}
+  .flora.pl{left:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent)}
+  .flora.pr{right:0;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 70px),transparent)}
+  @media(min-width:1180px){.flora{display:block}}
+  /* ---------- ASCII animals (github.com/DesignerStephen1/ascii-animals, MIT): butterflies and frogs in the margins, koi in the last section and the footer pond ---------- */
   .aa{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .aa-koi{opacity:.9;cursor:pointer;-webkit-mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px);mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px)}
   /* section animals keep to the side margins, below the hanging decorations, and slip under the text column */
@@ -205,7 +211,6 @@
 
 <main>
   <section class="s-work">
-    <canvas class="aa aa-sec" data-animal="crabs" aria-hidden="true"></canvas>
     <i class="hang L" style="--s:64px;--w:74px;--t:7s;--sd:-1s;margin-left:-44px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
     <i class="hang L" style="--s:176px;--w:52px;--t:5.5s;--sd:-3s;margin-left:52px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
     <i class="hang R" style="--s:90px;--w:92px;--t:7s;--sd:-2s;" aria-hidden="true"><svg viewBox="0 0 120 252"><use href="#d-knot"/></svg></i>
@@ -378,6 +383,7 @@
 </main>
 
 <footer><canvas class="aa aa-koi" aria-hidden="true"></canvas><i class="edge" style="--prev:var(--c-outside);--tx:-880px" aria-hidden="true"></i><div class="wrap"><div class="fret" aria-hidden="true"></div>© 2026 Austin Liu<span class="note"><span class="dot"> · </span>tap the water to feed the koi</span></div></footer>
+<script src="flora.js" defer></script>
 <script src="ascii-animals.js" defer></script>
 
 <script>
@@ -505,13 +511,13 @@
     var k=document.querySelector('.aa-koi');
     try{ if(k) AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.7:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
     // margins only exist from 1180px up, so the section animals wait until the window is that wide
-    var SEC={crabs:{bg:[251,248,241],n:6,t:{direction:0,size:1.35}}, butterflies:{bg:[242,232,211],n:6,t:{direction:20,size:1.05}},
-             frogs:{bg:[227,234,224],n:5,t:{direction:0,size:1.15}}, koi:{bg:[216,227,236],n:6,t:{direction:0,size:1.35,speed:1.1}}}, started=false;
+    var SEC={butterflies:{bg:[242,232,211],n:7,t:{direction:20,size:.48}},
+             frogs:{bg:[227,234,224],n:6,t:{direction:0,size:.62}}, koi:{bg:[216,227,236],n:6,t:{direction:0,size:1.35,speed:1.1}}}, started=false;
     function startSections(){
       if(started||innerWidth<1180) return; started=true;
       [].forEach.call(document.querySelectorAll('.aa-sec'),function(el){ var o=SEC[el.dataset.animal]; if(!o) return;
         var t={detail:2.4,grid:0}; for(var key in o.t) t[key]=o.t[key];
-        try{ AsciiAnimals.start(el,{animal:el.dataset.animal,theme:'light',background:o.bg,count:o.n,tuning:t}); }catch(e){} });
+        try{ var inst=AsciiAnimals.start(el,{animal:el.dataset.animal,theme:'light',background:o.bg,count:o.n,tuning:t}); if(window.Flora) Flora.bind(el,inst,el.dataset.animal); }catch(e){} });
     }
     startSections(); addEventListener('resize',startSections);
   });
