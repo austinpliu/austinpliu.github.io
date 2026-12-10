@@ -1,5 +1,5 @@
 /* flora.js
- * Plants in the side margins of each section, moving in a shared wind.
+ * Plants in the side margins of each section, moving in a shared wind. Kept sparse: one or two plants a side.
  * Some are drawn like botanical plates (ink line and a light wash), some are shaded to look more natural.
  * Also lets the butterflies land on the flowers and the frogs hop onto the lily pads.
  * Only shows from 1180px wide, where the side margins exist, and stays out of the text column.
@@ -313,67 +313,51 @@
       for(var c2=0;c2<n;c2++){ var sf=stem({x:X(u0+R()*(u1-u0)),y:base+2,len:(22+R()*36)*k,n:4,a0:(R()-.5)*.8,curve:0,flex:.1,width:.9,stroke:real?'#6B7F55':INK,ph:c2+30});
         var fb=sf.add(4,0,blossom(E('g'),(7+R()*3)*k,R()<.6?'pink':'coral',!real,U),.06,.01); fb.up=true; flower(fb,sf); } }
 
-    wall(!bot,bot?3:4);
     if(kind==='fernsB'){             // Work, left: the fern house, drawn. A tree fern over a bed of fronds
       var tl=top*.62*k, tr=stem({x:X(70*k),y:base,len:tl,n:8,a0:s*.06,curve:-s*.004,flex:.02,width:10*k,stroke:'#D9CDB4',under:INK,ph:1});
       for(var t=1;t<8;t++) tr.add(t,0,E('path',{d:'M'+n1(-2)+' '+n1(-5*k)+'q3 '+n1(5*k)+' 0 '+n1(10*k),stroke:INK,'stroke-width':.6,fill:'none'}),0);
       [-1.45,-1.0,-.5,0,.5,1.0,1.45].forEach(function(a,i){ var len=top*(.42+R()*.12)*k; fernFrond({parent:tr,x:tr.o.x,y:0,len:len,n:14,a0:a+s*.1,curve:(a<0?-1:1)*.05,flex:.08,width:.9,stroke:INK,ph:i+2},len,false); });
-      [[24,.5,-.25],[130,.42,.2],[175,.34,.05]].forEach(function(f,i){ var len=top*f[1]*k; fernFrond({x:X(f[0]*k),y:base,len:len,n:14,a0:s*f[2],curve:s*.014,curl:s*.4,flex:.08,width:.9,stroke:INK,ph:i+9},len,false); });
-      moss(16*k,Math.min(H*.36,300),20); vine(36*k,Math.min(H*.3,260),false,21);
-      ground(4,40*k,200*k,false);
     }
     if(kind==='fernsR'){             // Work, right: natural Boston ferns spilling over, with a liana
-      for(var f2=0;f2<9;f2++){ var len2=top*(.3+R()*.32)*k; fernFrond({x:X((40+R()*120)*k),y:base,len:len2,n:13,a0:s*(-.9+f2*.22),curve:(f2<4?-s:s)*.07,flex:.1,width:1,stroke:'#5D7A49',ph:f2},len2,true); }
-      vine(10*k,Math.min(H*.5,440),true,30); vine(48*k,Math.min(H*.3,260),true,31);
-      ground(3,150*k,230*k,true);
+      for(var f2=0;f2<3;f2++){ var len2=top*(.34+R()*.2)*k; fernFrond({x:X((70+f2*40)*k),y:base,len:len2,n:13,a0:s*(-.55+f2*.45),curve:(f2<1?-s:s)*.07,flex:.1,width:1,stroke:'#5D7A49',ph:f2},len2,true); }
+      vine(18*k,Math.min(H*.5,440),true,30);
     }
     if(kind==='aroidsB'||kind==='aroidsR'){  // On campus: orchids and aroids
       var real=kind==='aroidsR';
-      for(var m2=0;m2<4;m2++){ var lm=top*(.26+R()*.2)*k, sm=stem({x:X((30+m2*42+R()*20)*k),y:base,len:lm,n:6,a0:s*(-.6+m2*.38),curve:s*(m2<2?-.05:.05),flex:.04,width:2*k,stroke:real?'#4E6E44':INK,ph:m2});
+      for(var m2=0;m2<2;m2++){ var lm=top*(.3+R()*.16)*k, sm=stem({x:X((40+m2*80+R()*16)*k),y:base,len:lm,n:6,a0:s*(-.45+m2*.6),curve:s*(m2<1?-.05:.05),flex:.04,width:2*k,stroke:real?'#4E6E44':INK,ph:m2});
         sm.add(6,0,monstera(E('g'),(70+R()*30)*k,!real,U,R),.04); }
-      for(var o2=0;o2<5;o2++){ var lo=top*(.45+R()*.4)*k, so=stem({x:X((40+o2*34+R()*20)*k),y:base,len:lo,n:12,a0:s*(-.25+o2*.12+R()*.1),curve:s*.05,flex:.1,width:1.2,stroke:real?'#6D7A50':INK,ph:o2+5});
+      for(var o2=0;o2<1;o2++){ var lo=top*(.6+R()*.2)*k, so=stem({x:X((150+R()*16)*k),y:base,len:lo,n:12,a0:s*(-.25+o2*.12+R()*.1),curve:s*.05,flex:.1,width:1.2,stroke:real?'#6D7A50':INK,ph:o2+5});
         for(var q2=7.2;q2<=12;q2+=1.15){ var a=so.add(q2,PI/2*(s<0?-1:1)*.3,orchid(E('g'),(10+R()*3)*k,!real,U),.08,.01); a.up=true; if(q2>8) flower(a,so); } }
-      if(real){ for(var pl=0;pl<3;pl++){ var lp=top*(.34+R()*.18)*k, sp=stem({x:X((140+pl*26)*k),y:base,len:lp,n:9,a0:s*(-.1+R()*.2),curve:0,flex:.09,width:1.5,stroke:'#557A48',ph:pl+9});
+      if(real){ for(var pl=0;pl<2;pl++){ var lp=top*(.34+R()*.18)*k, sp=stem({x:X((140+pl*26)*k),y:base,len:lp,n:9,a0:s*(-.1+R()*.2),curve:0,flex:.09,width:1.5,stroke:'#557A48',ph:pl+9});
           var ls=(30+R()*8)*k; flower(sp.add(9,0,spathe(E('g'),ls,U),.05,ls*.32),sp);
           sp.add(1,(R()<.5?1:-1)*.5,leafR(E('g'),(48+R()*14)*k,9*k,U),.05); }
-        vine(14*k,Math.min(H*.42,420),true,40); }
-      else { vine(14*k,Math.min(H*.42,420),false,40); moss(52*k,Math.min(H*.25,220),44); }
-      for(var an=0;an<3;an++){ var la=top*(.25+R()*.15)*k, sa=stem({x:X((90+an*40+R()*20)*k),y:base,len:la,n:6,a0:s*(-.3+an*.25),curve:0,flex:.08,width:1.3,stroke:real?'#557A48':INK,ph:an+20});
-        var aa2=(20+R()*6)*k; flower(sa.add(6,-.4,anthurium(E('g'),aa2,!real,U),.06,aa2*.4),sa); }
-      ground(real?5:4,30*k,220*k,real);
+        }
     }
     if(kind==='rainB'||kind==='rainR'){      // Lately: the rainforest pond, with lianas and moss overhead
       var b=kind==='rainB';
-      for(var r2=0;r2<(b?6:7);r2++){ var lr=top*(.35+R()*.5)*k;
-        stem({x:X((14+R()*120)*k),y:base,len:lr,n:9,a0:s*(-.12+R()*.3),curve:s*(R()-.4)*.02,flex:.1,kind:'blade',width:(b?4:5.5)+R()*2,fill:b?WASH:U('blade'),stroke:b?INK:'none',sw:.7,ph:r2}); }
-      if(b) for(var ct=0;ct<3;ct++){ var lct=top*(.55+R()*.35)*k, stt=stem({x:X((34+ct*30)*k),y:base,len:lct,n:10,a0:s*(-.05+R()*.15),curve:s*.008,flex:.07,width:1.2,stroke:INK,ph:ct+4});
+      if(b) for(var ct=0;ct<2;ct++){ var lct=top*(.55+R()*.35)*k, stt=stem({x:X((34+ct*30)*k),y:base,len:lct,n:10,a0:s*(-.05+R()*.15),curve:s*.008,flex:.07,width:1.2,stroke:INK,ph:ct+4});
         stt.add(7.6,0,cattail(E('g'),lct*.16),.02); }
-      else for(var br=0;br<2;br++){ var bx=X((150+br*50)*k); for(var bl=0;bl<9;bl++){ var aa=(bl/8-.5)*2.4; stem({x:bx,y:base,len:(40+R()*30)*k*(1-Math.abs(aa)*.25),n:5,a0:aa,curve:aa*.06,flex:.04,kind:'blade',width:7*k,fill:U('brom'),ph:bl}); }
-        stem({x:bx,y:base,len:30*k,n:3,a0:0,curve:0,flex:.03,width:1.2,stroke:'#6E7F55',ph:br}).add(3,0,bract(E('g'),18*k),.03); }
-      for(var bp=0;bp<2;bp++){ var lbp=top*(.4+R()*.2)*k, sb=stem({x:X((110+bp*45+R()*20)*k),y:base,len:lbp,n:8,a0:s*(-.15+bp*.2),curve:0,flex:.07,width:1.8,stroke:b?INK:'#5F7D52',ph:bp+40});
+      if(!b) for(var bp=0;bp<1;bp++){ var lbp=top*(.4+R()*.2)*k, sb=stem({x:X((110+bp*45+R()*20)*k),y:base,len:lbp,n:8,a0:s*(-.15+bp*.2),curve:0,flex:.07,width:1.8,stroke:b?INK:'#5F7D52',ph:bp+40});
         sb.add(3,(bp?1:-1)*.5,leafR(E('g'),(40+R()*12)*k,8*k,U),.05); var lb2=(38+R()*8)*k; flower(sb.add(8,s*1.25,bird(E('g'),lb2,b,U),.04,lb2*.35),sb); }
-      vine(8*k,Math.min(H*.55,560),!b,50); vine(40*k,Math.min(H*.34,340),!b,51); vine(96*k,Math.min(H*.22,220),!b,52); moss(72*k,Math.min(H*.3,300),55); moss(130*k,Math.min(H*.18,180),58);
-      var py0=Math.max(410,H*.5), cnt=H-26-py0>80?(b?4:4):0;
+      var py0=Math.max(410,H*.5), cnt=H-26-py0>80?3:0;
       for(var pd=0;pd<cnt;pd++){ var pr=(24+R()*12)*k, pu=40+R()*(W-170), pyy=py0+(H-26-py0)*(pd+R()*.6)/cnt;
         p.pads.push(new Pad(g,X(clamp(pu,30,W-110)),pyy,pr,R()*6.28,b?'b':'r',U)); }
       if(!b){ var lp2=p.pads[1]; if(lp2) p.extra.push(lotus(g,lp2.x+lp2.r*.15,lp2.y-2,15*k,U)); }
     }
     if(kind==='foodR'||kind==='foodB'){      // Outside: bamboo with a banana plant, as in the tropical food plants house
       var nat=kind==='foodR';
-      for(var bc=0;bc<2;bc++){ var lb=top*(.75+R()*.25)*k, wb=(nat?7:6)*k, nb=9;
+      if(!nat) for(var bc=0;bc<2;bc++){ var lb=top*(.75+R()*.25)*k, wb=(nat?7:6)*k, nb=9;
         var stb=stem({x:X((26+bc*36+R()*10)*k),y:base+8,len:lb,n:nb,a0:s*(.02+bc*.05),curve:s*.004,flex:.045,width:wb,stroke:nat?'#7E9A59':'#D3DCC0',under:nat?null:INK,hl:nat?'rgba(240,244,214,.35)':null,ph:bc});
         for(var nd=1;nd<nb;nd++) stb.add(nd,0,node(E('g'),wb,nat?'#56713F':INK),0);
         for(var lf=4;lf<nb;lf+=(nat?1:1.5)){ var cl=E('g'); for(var m=0;m<(nat?3:2);m++){ var Lb=(34+R()*16)*k, gr=E('g',{transform:'rotate('+((R()<.5?-1:1)*(95+R()*50))+')'},cl);
             if(nat) leafR(gr,Lb,4.4*k,U); else leafB(gr,Lb,4.2*k,false); }
           stb.add(lf+.05,0,cl,.1); } }
-      var bt=stem({x:X(130*k),y:base,len:top*.42*k,n:6,a0:s*-.04,curve:0,flex:.03,width:9*k,stroke:nat?'#8FA06B':'#DED6BD',under:nat?null:INK,ph:7});
+      if(nat){ var bt=stem({x:X(110*k),y:base,len:top*.42*k,n:6,a0:s*-.04,curve:0,flex:.03,width:9*k,stroke:nat?'#8FA06B':'#DED6BD',under:nat?null:INK,ph:7});
       [-1.25,-.55,.15,.9,1.5].forEach(function(a,i){ var pt=stem({parent:bt,x:bt.o.x,y:0,len:(30+R()*20)*k,n:4,a0:a,curve:(a<0?-1:1)*.08,flex:.06,width:2.2*k,stroke:nat?'#7C9459':INK,ph:i+12});
         pt.add(4,0,banana(E('g'),(120+R()*50)*k,(20+R()*6)*k,!nat,U,R),.05); });
-      for(var hb=0;hb<4;hb++){ var lh=top*(.25+R()*.2)*k, sh=stem({x:X((80+hb*30+R()*20)*k),y:base,len:lh,n:7,a0:s*(-.4+hb*.25),curve:s*(R()-.5)*.04,flex:.08,width:1.6,stroke:nat?'#5D7A49':INK,ph:hb+80});
+      for(var hb=0;hb<2;hb++){ var lh=top*(.25+R()*.2)*k, sh=stem({x:X((60+hb*110+R()*16)*k),y:base,len:lh,n:7,a0:s*(-.4+hb*.25),curve:s*(R()-.5)*.04,flex:.08,width:1.6,stroke:nat?'#5D7A49':INK,ph:hb+80});
         sh.add(3,.8,nat?leafR(E('g'),24*k,7*k,U):leafB(E('g'),24*k,7*k),.06); sh.add(5,-.8,nat?leafR(E('g'),22*k,6*k,U):leafB(E('g'),22*k,6*k),.06);
-        var hr=(17+R()*5)*k, fh=sh.add(7,0,hibiscus(E('g'),hr,!nat,U),.05,.01); fh.up=true; flower(fh,sh); }
-      vine(10*k,Math.min(H*.34,300),nat,70);
-      ground(4,90*k,230*k,nat);
+        var hr=(17+R()*5)*k, fh=sh.add(7,0,hibiscus(E('g'),hr,!nat,U),.05,.01); fh.up=true; flower(fh,sh); } }
     }
   }
 
