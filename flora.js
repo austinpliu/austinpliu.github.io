@@ -313,6 +313,22 @@
       for(var c2=0;c2<n;c2++){ var sf=stem({x:X(u0+R()*(u1-u0)),y:base+2,len:(22+R()*36)*k,n:4,a0:(R()-.5)*.8,curve:0,flex:.1,width:.9,stroke:real?'#6B7F55':INK,ph:c2+30});
         var fb=sf.add(4,0,blossom(E('g'),(7+R()*3)*k,R()<.6?'pink':'coral',!real,U),.06,.01); fb.up=true; flower(fb,sf); } }
 
+    if(kind==='vineWall'){           // a wall of flowering vines on the outer edge, Boston ferns spilling out at its foot
+      wall(true,4);
+      for(var vf=0;vf<5;vf++){ var vl=top*(.3+R()*.28)*k; fernFrond({x:X((30+R()*110)*k),y:base,len:vl,n:13,a0:s*(-.9+vf*.4),curve:(vf<2?-s:s)*.07,flex:.1,width:1,stroke:'#5D7A49',ph:vf},vl,true); }
+      ground(2,60*k,200*k,true);
+    }
+    if(kind==='bambooPond'){         // a few bamboo culms at the outer edge over a small lily pond
+      for(var bc2=0;bc2<3;bc2++){ var lb3=top*(.8+R()*.3)*k, wb3=(6+bc2%2)*k, nb3=10;
+        var stc=stem({x:X((22+bc2*30+R()*8)*k),y:base+8,len:lb3,n:nb3,a0:s*(.01+bc2*.04),curve:s*.004,flex:.045,width:wb3,stroke:'#7E9A59',hl:'rgba(240,244,214,.35)',ph:bc2});
+        for(var nd3=1;nd3<nb3;nd3++) stc.add(nd3,0,node(E('g'),wb3,'#56713F'),0);
+        for(var lf3=4.5;lf3<nb3;lf3+=1.3){ var cl3=E('g'); for(var m3=0;m3<3;m3++){ var gr3=E('g',{transform:'rotate('+((R()<.5?-1:1)*(95+R()*50))+')'},cl3); leafR(gr3,(32+R()*14)*k,4.2*k,U); }
+          stc.add(lf3+.05,0,cl3,.1); } }
+      var py3=Math.max(380,H-300), cnt3=H-26-py3>80?3:0;
+      for(var pd3=0;pd3<cnt3;pd3++){ var pr3=(24+R()*10)*k, pu3=135+pd3*(W-240)/Math.max(1,cnt3-1)*.6+R()*16, pyy3=py3+(H-40-py3)*(pd3+.3+R()*.4)/cnt3;
+        p.pads.push(new Pad(g,X(clamp(pu3,125,W-110)),pyy3,pr3,R()*6.28,'r',U)); }
+      var lp3=p.pads[1]; if(lp3) p.extra.push(lotus(g,lp3.x+lp3.r*.15,lp3.y-2,15*k,U));
+    }
     if(kind==='fernsB'){             // Work, left: the fern house, drawn. A tree fern over a bed of fronds
       var tl=top*.62*k, tr=stem({x:X(70*k),y:base,len:tl,n:8,a0:s*.06,curve:-s*.004,flex:.02,width:10*k,stroke:'#D9CDB4',under:INK,ph:1});
       for(var t=1;t<8;t++) tr.add(t,0,E('path',{d:'M'+n1(-2)+' '+n1(-5*k)+'q3 '+n1(5*k)+' 0 '+n1(10*k),stroke:INK,'stroke-width':.6,fill:'none'}),0);
@@ -362,7 +378,7 @@
   }
 
   /* ---------- panes, one in each side margin of a section ---------- */
-  var PLAN={};   // no plants in the margins any more; the animals below still run, with nothing to land on
+  var PLAN={'s-work':['bambooPond','vineWall'],'s-photos':['vineWall','bambooPond']};   // two sections only, sides swapped between them
   var panes=[], running=false, raf=0, seed=7;
   function build(p){
     var W=p.el.clientWidth, H=p.el.clientHeight; if(W===p.W&&H===p.H) return; p.W=W; p.H=H;
