@@ -142,7 +142,8 @@
   @media(min-width:1180px){.flora{display:block}}
   /* ---------- ASCII animals (github.com/DesignerStephen1/ascii-animals, MIT): butterflies and frogs in the margins, koi in the last section and the footer pond ---------- */
   .aa{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .aa-koi{opacity:.9;cursor:pointer;-webkit-mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px);mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px)}
+  .aa-koi,.aa-orca{opacity:.9;cursor:pointer;-webkit-mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px);mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px)}
+  .aa-orca{pointer-events:none;opacity:1}
   /* section animals keep to the side margins, below the hanging decorations, and slip under the text column */
   .aa-sec{z-index:0;opacity:.7;display:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 470px),transparent calc(50% - 395px),transparent calc(50% + 395px),#000 calc(50% + 470px)),linear-gradient(transparent 250px,#000 380px);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 calc(50% - 470px),transparent calc(50% - 395px),transparent calc(50% + 395px),#000 calc(50% + 470px)),linear-gradient(transparent 250px,#000 380px);mask-composite:intersect}
   .aa-sec[data-animal="koi"]{opacity:.8}
@@ -161,7 +162,7 @@
     .hero img{width:68px;height:68px}
     footer{padding-top:190px}
     footer .note{display:block;margin-top:2px} footer .dot{display:none}
-    .aa-koi{-webkit-mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px);mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px)}
+    .aa-koi,.aa-orca{-webkit-mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px);mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px)}
     .rows .top{flex-direction:column;gap:0}
     .tiles{grid-template-columns:1fr}
     .track{--fade:34px}
@@ -382,7 +383,7 @@
   </section>
 </main>
 
-<footer><canvas class="aa aa-koi" aria-hidden="true"></canvas><i class="edge" style="--prev:var(--c-outside);--tx:-880px" aria-hidden="true"></i><div class="wrap"><div class="fret" aria-hidden="true"></div>© 2026 Austin Liu<span class="note"><span class="dot"> · </span>tap the water to feed the koi</span></div></footer>
+<footer><canvas class="aa aa-koi" aria-hidden="true"></canvas><canvas class="aa aa-orca" aria-hidden="true"></canvas><i class="edge" style="--prev:var(--c-outside);--tx:-880px" aria-hidden="true"></i><div class="wrap"><div class="fret" aria-hidden="true"></div>© 2026 Austin Liu<span class="note"><span class="dot"> · </span>tap the water to feed the koi</span></div></footer>
 <script src="flora.js" defer></script>
 <script src="ascii-animals.js" defer></script>
 
@@ -511,15 +512,135 @@
     var k=document.querySelector('.aa-koi');
     try{ if(k) AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.7:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
     // margins only exist from 1180px up, so the section animals wait until the window is that wide
-    var SEC={butterflies:{bg:[242,232,211],n:3,t:{direction:20,size:.48}},
+    var SEC={butterflies:{bg:[242,232,211],n:14,t:{direction:20,size:.48,trail:.6}},
              frogs:{bg:[227,234,224],n:3,t:{direction:0,size:.62}}, koi:{bg:[216,227,236],n:6,t:{direction:0,size:1.35,speed:1.1}}}, started=false;
     function startSections(){
       if(started||innerWidth<1180) return; started=true;
       [].forEach.call(document.querySelectorAll('.aa-sec'),function(el){ var o=SEC[el.dataset.animal]; if(!o) return;
         var t={detail:2.4,grid:0}; for(var key in o.t) t[key]=o.t[key];
-        try{ var inst=AsciiAnimals.start(el,{animal:el.dataset.animal,theme:'light',background:o.bg,count:o.n,tuning:t}); if(window.Flora) Flora.bind(el,inst,el.dataset.animal); }catch(e){} });
+        try{ var inst=AsciiAnimals.start(el,{animal:el.dataset.animal,theme:'light',background:o.bg,count:o.n,tuning:t}); if(el.dataset.animal==='butterflies') playful(inst); if(window.Flora) Flora.bind(el,inst,el.dataset.animal); }catch(e){} });
+    }
+    // butterflies: each keeps to one side margin and wanders there, flapping in bursts and gliding, bobbing with each wingbeat,
+    // turning suddenly, and now and then two of them chase each other in a rising spiral
+    function playful(inst){
+      var fl=inst.flock, A=fl.animal, TAU=Math.PI*2;
+      function band(e,S){ var W=e.width,H=e.height,inner=W/2-490,x0=S.side<0?18:W/2+490,x1=S.side<0?inner:W-18; return {x0:x0,x1:Math.max(x0+40,x1),y0:310,y1:Math.max(360,H-50)}; }
+      fl.animal=Object.assign({},A,{update:function(b,e,dt){
+        dt=Math.min(dt,.05);
+        var S=b.__p, t=e.time;
+        if(!S){ S=b.__p={side:b.x<e.width/2?-1:1,ang:Math.random()*TAU,turn:0,pace:.7+Math.random()*.6,burst:0,next:t+Math.random()*3,mate:null,until:0,lead:false};
+          var B0=band(e,S); b.x=B0.x0+Math.random()*(B0.x1-B0.x0); b.y=B0.y0+Math.random()*(B0.y1-B0.y0); }
+        var Bd=band(e,S), cr=e.cruise(b)*S.pace;
+        // moods: a burst of quick flapping, a slow drift, or a sudden change of mind
+        if(t>S.next){ var r=Math.random();
+          if(r<.35){ S.burst=1; b.glideUntil=0; } else if(r<.6){ b.glideUntil=t+.6+Math.random()*1.2; S.burst=0; } else { S.turn+=(Math.random()<.5?-1:1)*(2+Math.random()*3); }
+          S.next=t+.6+Math.random()*2.2; }
+        S.burst=Math.max(0,S.burst-dt*.7);
+        // a chase: pick a neighbour on the same side; the leader zigzags, the follower circles in after it
+        if(!S.mate&&Math.random()<dt*.06){ var best=null,bd=170;
+          e.creatures.forEach(function(o){ if(o===b||!o.__p||o.__p.mate||o.__p.side!==S.side) return; var d=Math.hypot(o.x-b.x,o.y-b.y); if(d<bd){ bd=d; best=o; } });
+          if(best){ var u=t+2.5+Math.random()*3; S.mate=best; S.until=u; S.lead=true; best.__p.mate=b; best.__p.until=u; best.__p.lead=false; } }
+        if(S.mate&&(t>S.until||S.mate.gone||!S.mate.__p||S.mate.__p.mate!==b)){ S.mate=null; }
+        // wandering heading: a smooth random walk with sharper flicks
+        S.turn+=(Math.random()-.5)*dt*9; S.turn*=Math.exp(-dt*1.6); S.ang+=S.turn*dt*2.4;
+        var want=S.ang, speed=cr*(.75+.9*S.burst);
+        if(S.mate){
+          if(S.lead){ S.ang+=Math.sin(t*5+b.id)*dt*3; want=S.ang; speed=cr*1.5; }
+          else { var m=S.mate, ox=Math.cos(t*4+b.id)*22, oy=Math.sin(t*4+b.id)*16; want=Math.atan2(m.y+oy-b.y,m.x+ox-b.x); speed=cr*1.8; }
+          b.glideUntil=0; }
+        // stay in the margin: lean back toward the middle of the band when near its edge
+        var cx=(Bd.x0+Bd.x1)/2, cy=(Bd.y0+Bd.y1)/2, ex=Math.max(0,Bd.x0+30-b.x,b.x-(Bd.x1-30)), ey=Math.max(0,Bd.y0+30-b.y,b.y-(Bd.y1-30));
+        if(ex>0||ey>0){ var home=Math.atan2(cy-b.y,cx-b.x), k=Math.min(1,(ex+ey)/60); var d=Math.atan2(Math.sin(home-want),Math.cos(home-want)); want+=d*k; if(!S.mate) S.ang+=d*k*dt*3; }
+        // startled by a click: keep the library's push for a moment
+        if(t<b.startledUntil){ S.ang=Math.atan2(b.vy,b.vx); }
+        else { var tx=Math.cos(want)*speed, ty=Math.sin(want)*speed;
+          b.vx+=(tx-b.vx)*Math.min(1,dt*(S.mate?6:3)); b.vy+=(ty-b.vy)*Math.min(1,dt*(S.mate?6:3)); }
+        b.vx*=Math.exp(-dt*.4); b.vy*=Math.exp(-dt*.4);
+        // flapping: each downstroke lifts a little, so the path bobs; gliding wings stay open and the butterfly sinks slightly
+        b.glide+=((t<b.glideUntil?1:0)-b.glide)*Math.min(1,dt*6);
+        var rate=2.4*(.8+.8*S.burst+(S.mate?.5:0))*(1-.9*b.glide);
+        b.phase+=dt*TAU*rate;
+        var down=Math.max(0,-Math.sin(b.phase))*(1-b.glide);
+        b.x+=b.vx*dt; b.y+=b.vy*dt-down*cr*.9*dt+b.glide*cr*.25*dt;
+        b.x=Math.min(Math.max(b.x,Bd.x0-20),Bd.x1+20); b.y=Math.min(Math.max(b.y,Bd.y0-30),Bd.y1+20);
+        var sp=Math.hypot(b.vx,b.vy); if(sp>8){ var h=Math.atan2(b.vy,b.vx), dh=Math.atan2(Math.sin(h-b.heading),Math.cos(h-b.heading)); b.heading+=Math.max(-dt*6,Math.min(dt*6,dh)); }
+        var o2=Math.pow(.5+.5*Math.cos(b.phase),.8); b.open=.1+.9*(o2*(1-b.glide)+.96*b.glide);
+      }});
     }
     startSections(); addEventListener('resize',startSections);
+    orca(document.querySelector('.aa-orca'));
+  });
+
+  // a giant orca, drawn in the same character style as the koi, crosses the footer pond from right to left now and then and blows a spout of water
+  function orca(cv){
+    if(!cv||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var ctx=cv.getContext('2d'), off=document.createElement('canvas'), oc=off.getContext('2d',{willReadFrequently:true});
+    var W=0,H=0,dpr=1,cw=5,ch=7,L=300,x=0,state='wait',until=0,spoutAt=0,parts=[],wake=[],vis=true,raf=0,last=0;
+    function size(){ var r=cv.getBoundingClientRect(); W=r.width; H=r.height; dpr=Math.min(2,devicePixelRatio||1);
+      cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+      cw=Math.max(5,Math.min(24,Math.round(W/124/2.4))); ch=Math.round(cw*1.45);
+      L=W<700?Math.max(170,W*.5):Math.min(340,Math.max(250,W*.2)); off.width=Math.ceil(L*1.2); off.height=Math.ceil(L*.9); }
+    // side view, facing left, nose at 0, length 1; y grows downward
+    function shape(t){
+      var c=oc, a=Math.sin(t*2.1)*.05, k=L; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,off.width,off.height);
+      c.setTransform(k,0,0,k,.03*k,.54*k);
+      c.fillStyle='#000';
+      c.beginPath(); c.moveTo(0,.03); c.bezierCurveTo(.03,-.1,.2,-.165,.42,-.16); c.bezierCurveTo(.66,-.15,.82,-.08,.93,-.025);
+      c.lineTo(.93,.03); c.bezierCurveTo(.78,.11,.5,.17,.3,.16); c.bezierCurveTo(.14,.15,.04,.11,0,.03); c.fill();
+      c.beginPath(); c.moveTo(.4,-.15); c.quadraticCurveTo(.42,-.36,.455,-.5); c.quadraticCurveTo(.5,-.3,.57,-.14); c.fill();          // dorsal fin
+      c.beginPath(); c.moveTo(.23,.11); c.quadraticCurveTo(.25,.3,.33,.31); c.quadraticCurveTo(.34,.2,.31,.12); c.fill();               // pectoral fin
+      c.beginPath(); c.moveTo(.9,-.03); c.quadraticCurveTo(1,-.05,1.08,-.12+a); c.quadraticCurveTo(1.04,a*.6,1.08,.1+a); c.quadraticCurveTo(1,.05,.9,.03); c.fill(); // flukes
+      c.fillStyle='#fff';
+      c.save(); c.translate(.19,-.06); c.rotate(-.12); c.beginPath(); c.ellipse(0,0,.065,.026,0,0,7); c.fill(); c.restore();          // eye patch
+      c.beginPath(); c.moveTo(.035,.075); c.bezierCurveTo(.12,.15,.32,.17,.48,.145); c.bezierCurveTo(.38,.11,.2,.1,.08,.06); c.fill();      // chin and belly
+      c.save(); c.translate(.63,.075); c.rotate(-.32); c.beginPath(); c.ellipse(0,0,.11,.04,0,0,7); c.fill(); c.restore();             // flank sweep
+      c.fillStyle='#888';
+      c.save(); c.translate(.6,-.125); c.rotate(.1); c.beginPath(); c.ellipse(0,0,.075,.022,0,0,7); c.fill(); c.restore();             // saddle patch
+      c.setTransform(1,0,0,1,0,0);
+      return c.getImageData(0,0,off.width,off.height); }
+    function hash(a,b){ var h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263); h=Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296; }
+    var BLK='#%@', WHT=':.', GRY='+=';
+    function frame(ts){
+      raf=0; var t=ts/1000, dt=Math.min(.05,last?t-last:0); last=t;
+      if(!vis) return;
+      if(state==='wait'&&t>until){ state='swim'; x=W+L*.15; spoutAt=t+3+Math.random()*4; }
+      var speed=Math.max(34,W/38), base=H>0?Math.min(160,Math.max(122,H*.56)):140;
+      if(W<700) base=118;
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+      ctx.font='600 '+Math.round(ch*.74)+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      if(state==='swim'){
+        x-=speed*dt;
+        var bob=Math.sin(t*.9)*5, top=base+bob-.54*L, img=shape(t), d=img.data, ow=off.width, oh=off.height, left=x-.03*L;
+        var c0=Math.max(0,Math.floor(left/cw)), c1=Math.min(Math.ceil(W/cw),Math.ceil((left+ow)/cw)), r0=Math.max(0,Math.floor(top/ch)), r1=Math.min(Math.ceil(H/ch),Math.ceil((top+oh)/ch));
+        for(var rr=r0;rr<r1;rr++) for(var cc=c0;cc<c1;cc++){
+          var px=Math.round(cc*cw+cw/2-left), py=Math.round(rr*ch+ch/2-top); if(px<0||py<0||px>=ow||py>=oh) continue;
+          var i=(py*ow+px)*4, al=d[i+3]; if(al<40) continue;
+          var v=d[i], hsh=hash(cc,rr+((t*3)|0)%2), X=cc*cw, Y=rr*ch;
+          if(al<170){ ctx.fillStyle='rgba(120,134,150,.8)'; ctx.fillText(hsh<.5?'.':':',X+cw/2,Y+ch/2+1); continue; }
+          if(v<60){ ctx.fillStyle='#101215'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#62707f'; ctx.fillText(BLK[(hsh*3)|0],X+cw/2,Y+ch/2+1); }
+          else if(v>200){ ctx.fillStyle='#e8ecea'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#aab4bb'; ctx.fillText(WHT[(hsh*2)|0],X+cw/2,Y+ch/2+1); }
+          else { ctx.fillStyle='#727a82'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#a3abb3'; ctx.fillText(GRY[(hsh*2)|0],X+cw/2,Y+ch/2+1); }
+        }
+        // wake behind the flukes
+        if(Math.random()<dt*14) wake.push({x:x+L*1.05+Math.random()*10,y:base+bob+(Math.random()-.5)*L*.1,life:1.4});
+        // spout from the blowhole, just behind the eye on top of the head
+        if(t>spoutAt&&x<W-L*.3&&x>-L*.2){ var bx=x+.27*L, by=base+bob-.16*L;
+          for(var n=0;n<70;n++){ var col=Math.random()<.6; parts.push({x:bx+(Math.random()-.5)*8,y:by,vx:(col?(Math.random()-.5)*20:(Math.random()-.5)*110)-speed*.5,vy:-(col?120+Math.random()*80:60+Math.random()*70),life:1.3+Math.random()*.8,d:n*.012}); }
+          spoutAt=t+5+Math.random()*6; }
+        if(x<-L*1.25){ state='wait'; until=t+18+Math.random()*22; }
+      }
+      wake=wake.filter(function(w){ w.life-=dt; return w.life>0; });
+      wake.forEach(function(w){ ctx.fillStyle='rgba(150,190,220,'+(w.life/1.4*.7).toFixed(2)+')'; ctx.fillText(w.life>.8?'~':'-',Math.floor(w.x/cw)*cw+cw/2,Math.floor(w.y/ch)*ch+ch/2+1); });
+      parts=parts.filter(function(q){ if(q.d>0){ q.d-=dt; return true; } q.life-=dt; q.vy+=150*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; return q.life>0; });
+      parts.forEach(function(q){ if(q.d>0) return; var a2=Math.min(1,q.life/.6); ctx.fillStyle=q.vy<0?'rgba(244,250,255,'+a2.toFixed(2)+')':'rgba(176,214,244,'+a2.toFixed(2)+')';
+        ctx.fillText(q.vy<-60?'|':q.vy<0?':':q.life>.4?'*':'.',Math.floor(q.x/cw)*cw+cw/2,Math.floor(q.y/ch)*ch+ch/2+1); });
+      raf=requestAnimationFrame(frame);
+    }
+    size(); until=performance.now()/1000+4; addEventListener('resize',size);
+    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis=es[0].isIntersecting; if(vis&&!raf){ last=0; raf=requestAnimationFrame(frame); } }).observe(cv);
+    raf=requestAnimationFrame(frame);
+  }
+  document.addEventListener('DOMContentLoaded',function(){
   });
 </script>
 </body>
