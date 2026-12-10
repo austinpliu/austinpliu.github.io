@@ -149,6 +149,8 @@
   .aa-sec[data-animal="koi"]{opacity:.8}
   @media(min-width:1180px){.aa-sec{display:block}}
   footer .wrap{position:relative;pointer-events:none}
+  footer .wrap.bonk{animation:bonk .7s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes bonk{0%{transform:none}25%{transform:translateY(5px) rotate(-.6deg)}55%{transform:translateY(-3px) rotate(.4deg)}80%{transform:translateY(1px)}100%{transform:none}}
   footer .note{opacity:.6}
   footer{position:relative;padding:210px 0 44px;font-size:15px;color:#9AA0A6;background-color:var(--ink)}
 
@@ -510,7 +512,7 @@
   document.addEventListener('DOMContentLoaded',function(){
     if(!window.AsciiAnimals) return;
     var k=document.querySelector('.aa-koi');
-    try{ if(k) AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.7:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
+    var koiInst=null; try{ if(k) koiInst=AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.7:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
     // margins only exist from 1180px up, so the section animals wait until the window is that wide
     var SEC={butterflies:{bg:[242,232,211],n:14,t:{direction:20,size:.48,trail:.6}},
              frogs:{bg:[227,234,224],n:3,t:{direction:0,size:.62}}, koi:{bg:[216,227,236],n:6,t:{direction:0,size:1.35,speed:1.1}}}, started=false;
@@ -568,75 +570,121 @@
       }});
     }
     startSections(); addEventListener('resize',startSections);
-    orca(document.querySelector('.aa-orca'));
+    orca(document.querySelector('.aa-orca'),koiInst);
   });
 
-  // a giant orca, drawn in the same character style as the koi, crosses the footer pond from right to left now and then and blows a spout of water
-  function orca(cv){
+  // a giant orca, seen from above like the koi and drawn in the same character style. She comes in from the right now and then,
+  // plays her way across the pond (chasing koi, swimming loops, barrel rolls, spouting, splashing the footer) and leaves on the left
+  function orca(cv,koi){
     if(!cv||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     var ctx=cv.getContext('2d'), off=document.createElement('canvas'), oc=off.getContext('2d',{willReadFrequently:true});
-    var W=0,H=0,dpr=1,cw=5,ch=7,L=300,x=0,state='wait',until=0,spoutAt=0,parts=[],wake=[],vis=true,raf=0,last=0;
+    var foot=cv.parentElement, wrap=foot.querySelector('.wrap'), fret=foot.querySelector('.fret');
+    var W=0,H=0,dpr=1,cw=5,ch=7,L=220,S=0,top0=50,bot0=168;
+    var o={x:0,y:0,a:Math.PI,v:0,turn:0,roll:0,rollV:0,beat:0,mode:'away',until:0,next:0,mood:'swim',moodUntil:0,target:null,born:0,spout:0,splashAt:0},
+        hist=[], drops=[], wake=[], rings=[], vis=true, raf=0, last=0;
     function size(){ var r=cv.getBoundingClientRect(); W=r.width; H=r.height; dpr=Math.min(2,devicePixelRatio||1);
       cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
       cw=Math.max(5,Math.min(24,Math.round(W/124/2.4))); ch=Math.round(cw*1.45);
-      L=W<700?Math.max(170,W*.5):Math.min(340,Math.max(250,W*.2)); off.width=Math.ceil(L*1.2); off.height=Math.ceil(L*.9); }
-    // side view, facing left, nose at 0, length 1; y grows downward
-    function shape(t){
-      var c=oc, a=Math.sin(t*2.1)*.05, k=L; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,off.width,off.height);
-      c.setTransform(k,0,0,k,.03*k,.54*k);
-      c.fillStyle='#000';
-      c.beginPath(); c.moveTo(0,.03); c.bezierCurveTo(.03,-.1,.2,-.165,.42,-.16); c.bezierCurveTo(.66,-.15,.82,-.08,.93,-.025);
-      c.lineTo(.93,.03); c.bezierCurveTo(.78,.11,.5,.17,.3,.16); c.bezierCurveTo(.14,.15,.04,.11,0,.03); c.fill();
-      c.beginPath(); c.moveTo(.4,-.15); c.quadraticCurveTo(.42,-.36,.455,-.5); c.quadraticCurveTo(.5,-.3,.57,-.14); c.fill();          // dorsal fin
-      c.beginPath(); c.moveTo(.23,.11); c.quadraticCurveTo(.25,.3,.33,.31); c.quadraticCurveTo(.34,.2,.31,.12); c.fill();               // pectoral fin
-      c.beginPath(); c.moveTo(.9,-.03); c.quadraticCurveTo(1,-.05,1.08,-.12+a); c.quadraticCurveTo(1.04,a*.6,1.08,.1+a); c.quadraticCurveTo(1,.05,.9,.03); c.fill(); // flukes
-      c.fillStyle='#fff';
-      c.save(); c.translate(.19,-.06); c.rotate(-.12); c.beginPath(); c.ellipse(0,0,.065,.026,0,0,7); c.fill(); c.restore();          // eye patch
-      c.beginPath(); c.moveTo(.035,.075); c.bezierCurveTo(.12,.15,.32,.17,.48,.145); c.bezierCurveTo(.38,.11,.2,.1,.08,.06); c.fill();      // chin and belly
-      c.save(); c.translate(.63,.075); c.rotate(-.32); c.beginPath(); c.ellipse(0,0,.11,.04,0,0,7); c.fill(); c.restore();             // flank sweep
-      c.fillStyle='#888';
-      c.save(); c.translate(.6,-.125); c.rotate(.1); c.beginPath(); c.ellipse(0,0,.075,.022,0,0,7); c.fill(); c.restore();             // saddle patch
-      c.setTransform(1,0,0,1,0,0);
-      return c.getImageData(0,0,off.width,off.height); }
+      var small=W<700; top0=small?46:50; bot0=small?148:168;
+      L=small?Math.max(150,W*.45):Math.min(290,Math.max(220,W*.17)); S=Math.ceil(L*1.5); off.width=off.height=S; }
+    function rnd(a,b){ return a+Math.random()*(b-a); }
+    function wrapA(a){ return Math.atan2(Math.sin(a),Math.cos(a)); }
+    // the body follows the path the head has taken, so she bends through every turn
+    function along(d){ var acc=0, p=hist[0]; for(var i=1;i<hist.length;i++){ var q=hist[i], s=Math.hypot(q.x-p.x,q.y-p.y); if(acc+s>=d){ var k=(d-acc)/(s||1); return {x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k}; } acc+=s; p=q; }
+      var back=hist.length>1?Math.atan2(hist[hist.length-1].y-hist[hist.length-2].y,hist[hist.length-1].x-hist[hist.length-2].x):o.a+Math.PI; return {x:p.x+Math.cos(back)*(d-acc),y:p.y+Math.sin(back)*(d-acc)}; }
+    function halfW(u){ return L*(u<.12?.115*Math.sqrt(u/.12):u<.42?.115+.01*Math.sin((u-.12)/.3*Math.PI):u<.86?.125-(u-.42)/.44*.1:.025); }
+    function draw(t){
+      var c=oc, cx=S/2, cy=S/2, N=26, Ls=[], Rs=[], sp=[], wid=.58+.42*Math.abs(Math.cos(o.roll)), belly=Math.cos(o.roll)<0;
+      for(var i=0;i<=N;i++){ var u=i/N, p=along(u*L), q=along(Math.min(L,u*L+3)), ang=Math.atan2(p.y-q.y,p.x-q.x), w=halfW(u)*wid, nx=-Math.sin(ang), ny=Math.cos(ang);
+        sp.push({x:p.x-o.x+cx,y:p.y-o.y+cy,ang:ang,nx:nx,ny:ny}); Ls.push([p.x-o.x+cx+nx*w,p.y-o.y+cy+ny*w]); Rs.push([p.x-o.x+cx-nx*w,p.y-o.y+cy-ny*w]); }
+      c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,S,S);
+      function poly(A,B,col){ c.fillStyle=col; c.beginPath(); c.moveTo(A[0][0],A[0][1]); A.forEach(function(p){ c.lineTo(p[0],p[1]); }); for(var j=B.length-1;j>=0;j--) c.lineTo(B[j][0],B[j][1]); c.closePath(); c.fill(); }
+      function blob(s,dx,dy,rx,ry,rot,col){ c.save(); c.translate(s.x+s.nx*dx-Math.cos(s.ang)*dy,s.y+s.ny*dx-Math.sin(s.ang)*dy); c.rotate(s.ang+rot); c.fillStyle=col; c.beginPath(); c.ellipse(0,0,rx,ry,0,0,7); c.fill(); c.restore(); }
+      var beat=Math.sin(o.beat), fl=sp[N-1], fs=L*.17*(.8+.2*beat)*wid;
+      // flukes: a wide swept crescent at the tail, flexing with each beat
+      c.save(); c.translate(fl.x,fl.y); c.rotate(fl.ang); c.fillStyle='#000'; c.beginPath(); c.moveTo(L*.02,0);
+      c.quadraticCurveTo(-L*.04,fs*.7,-L*.11,fs); c.quadraticCurveTo(-L*.07,fs*.35,-L*.1,0); c.quadraticCurveTo(-L*.07,-fs*.35,-L*.11,-fs); c.quadraticCurveTo(-L*.04,-fs*.7,L*.02,0); c.fill(); c.restore();
+      // pectoral flippers, paddling a little
+      var pf=sp[Math.round(N*.27)], fa=.5+.25*Math.sin(o.beat*.5);
+      [1,-1].forEach(function(sd){ c.save(); c.translate(pf.x+pf.nx*sd*halfW(.27)*wid*.8,pf.y+pf.ny*sd*halfW(.27)*wid*.8); c.rotate(pf.ang+Math.PI+sd*(Math.PI/2-fa)); c.fillStyle='#000'; c.beginPath(); c.ellipse(L*.08*wid,0,L*.085*wid,L*.032,0,0,7); c.fill(); c.restore(); });
+      poly(Ls,Rs,'#000');
+      if(belly){ var Li=[],Ri=[]; for(var k=1;k<N*.75;k++){ var s2=sp[k], w2=halfW(k/N)*wid*.62; Li.push([s2.x+s2.nx*w2,s2.y+s2.ny*w2]); Ri.push([s2.x-s2.nx*w2,s2.y-s2.ny*w2]); } poly(Li,Ri,'#fff'); }
+      else {
+        var ey=sp[Math.round(N*.17)]; [1,-1].forEach(function(sd){ blob(ey,sd*halfW(.17)*wid*.72,0,L*.055,L*.02,0,'#fff'); });   // eye patches at the sides of the head
+        blob(sp[Math.round(N*.5)],0,0,L*.075,halfW(.5)*wid*.55,0,'#888');                                                       // grey saddle behind the fin
+        var df=sp[Math.round(N*.42)]; c.save(); c.translate(df.x,df.y); c.rotate(df.ang); c.fillStyle='#333'; c.beginPath(); c.ellipse(0,0,L*.06,L*.012,0,0,7); c.fill(); c.restore();  // the dorsal fin, edge-on from above
+      }
+      return c.getImageData(0,0,S,S);
+    }
     function hash(a,b){ var h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263); h=Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296; }
-    var BLK='#%@', WHT=':.', GRY='+=';
+    function cell(x,y,chr,col){ ctx.fillStyle=col; ctx.fillText(chr,Math.floor(x/cw)*cw+cw/2,Math.floor(y/ch)*ch+ch/2+1); }
+    function spout(){ var p=along(L*.2); for(var n=0;n<46;n++){ var a=rnd(0,6.283), v=rnd(25,95); drops.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,life:rnd(.7,1.5),d:n*.008}); } rings.push({x:p.x,y:p.y,r:4,life:1.2}); }
+    function splashFooter(x){ [wrap].forEach(function(el){ if(!el) return; el.classList.remove('bonk'); void el.offsetWidth; el.classList.add('bonk'); });
+      for(var n=0;n<24;n++) drops.push({x:x+rnd(-20,20),y:bot0-6,vx:rnd(-50,50),vy:rnd(10,70),life:rnd(.5,1),d:0}); }
+    function koiNear(r){ if(!koi||!koi.flock) return null; var best=null,bd=r; koi.flock.creatures.forEach(function(f){ var d=Math.hypot(f.x-o.x,f.y-o.y); if(d<bd&&f.y>top0&&f.y<bot0){ bd=d; best=f; } }); return best; }
+    function scare(){ if(!koi||!koi.flock) return; var F=koi.flock; F.creatures.forEach(function(f){ var dx=f.x-o.x, dy=f.y-o.y, d=Math.hypot(dx,dy); if(d>0&&d<L*.7){ var k=(1-d/(L*.7))*340; f.vx+=dx/d*k*.05; f.vy+=dy/d*k*.05; f.startledUntil=F.time+.7; } }); }
+    // tapping the water feeds the koi; she comes over to see if she can get there first
+    foot.addEventListener('pointerdown',function(e){ if(o.mode!=='in') return; var r=cv.getBoundingClientRect(), y=e.clientY-r.top; if(y<top0-20||y>bot0+20) return; o.target={x:e.clientX-r.left,y:y}; o.mood='dash'; o.moodUntil=last+2.2; });
+    function pickMood(t){ var r=Math.random(), k=koiNear(320);
+      if(k&&r<.32){ o.mood='chase'; o.target=k; o.moodUntil=t+rnd(2,3.5); }
+      else if(r<.5){ o.mood='loop'; o.turnDir=Math.random()<.5?-1:1; o.moodUntil=t+rnd(2.2,3.2); }
+      else if(r<.66){ o.mood='roll'; o.rollV=(Math.random()<.5?-1:1)*7.5; o.moodUntil=t+.85; }
+      else if(r<.8){ o.mood='swim'; o.spout=t+.3; o.moodUntil=t+rnd(1.5,2.5); }
+      else { o.mood='swim'; o.moodUntil=t+rnd(1.5,3); } }
     function frame(ts){
-      raf=0; var t=ts/1000, dt=Math.min(.05,last?t-last:0); last=t;
-      if(!vis) return;
-      if(state==='wait'&&t>until){ state='swim'; x=W+L*.15; spoutAt=t+3+Math.random()*4; }
-      var speed=Math.max(34,W/38), base=H>0?Math.min(160,Math.max(122,H*.56)):140;
-      if(W<700) base=118;
+      raf=0; var t=ts/1000, dt=Math.min(.05,last?t-last:0); last=t; if(!vis) return;
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
       ctx.font='600 '+Math.round(ch*.74)+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      if(state==='swim'){
-        x-=speed*dt;
-        var bob=Math.sin(t*.9)*5, top=base+bob-.54*L, img=shape(t), d=img.data, ow=off.width, oh=off.height, left=x-.03*L;
-        var c0=Math.max(0,Math.floor(left/cw)), c1=Math.min(Math.ceil(W/cw),Math.ceil((left+ow)/cw)), r0=Math.max(0,Math.floor(top/ch)), r1=Math.min(Math.ceil(H/ch),Math.ceil((top+oh)/ch));
+      if(o.mode==='away'&&t>o.until){ o.mode='in'; o.x=W+L*.6; o.y=rnd(top0+30,bot0-25); o.a=Math.PI+rnd(-.15,.15); o.v=0; hist=[]; for(var i=0;i<60;i++) hist.push({x:o.x+i*6,y:o.y}); o.born=t; o.mood='swim'; o.moodUntil=t+2; o.roll=0; o.spout=t+rnd(3,6); }
+      if(o.mode==='in'){
+        if(t>o.moodUntil){ if(o.mood==='roll') o.roll=Math.round(o.roll/Math.PI/2)*Math.PI*2; pickMood(t); }
+        var cruise=Math.max(55,W/26), want=Math.PI, speed=cruise;
+        var mid=(top0+bot0)/2, age=t-o.born, stay=W<700?14:22;
+        if(o.mood==='chase'&&o.target&&!o.target.gone){ want=Math.atan2(o.target.y-o.y,o.target.x-o.x); speed=cruise*1.6; if(Math.hypot(o.target.x-o.x,o.target.y-o.y)<L*.3){ o.mood='roll'; o.rollV=7.5; o.moodUntil=t+.85; } }
+        else if(o.mood==='dash'&&o.target){ want=Math.atan2(o.target.y-o.y,o.target.x-o.x); speed=cruise*2.2; if(Math.hypot(o.target.x-o.x,o.target.y-o.y)<20){ o.mood='roll'; o.rollV=7.5; o.moodUntil=t+.85; o.spout=t+.2; } }
+        else if(o.mood==='loop'){ want=o.a+o.turnDir*2.2; speed=cruise*1.1; }
+        else { want=Math.PI+Math.sin(t*.7+o.born)*.55; if(age<stay&&o.x<W*.2) want=0+Math.sin(t*.7)*.4; }
+        // stay inside the pond's water band, gently
+        if(o.y<top0+12) want=wrapA(want+wrapA(Math.PI/2-want)*Math.min(1,(top0+12-o.y)/25));
+        if(o.y>bot0-10) want=wrapA(want+wrapA(-Math.PI/2-want)*Math.min(1,(o.y-bot0+10)/25));
+        var turnRate=o.mood==='loop'?2.6:o.mood==='dash'||o.mood==='chase'?2.4:1.4;
+        o.a+=Math.max(-turnRate*dt,Math.min(turnRate*dt,wrapA(want-o.a)));
+        o.v+=(speed-o.v)*Math.min(1,dt*1.5);
+        o.x+=Math.cos(o.a)*o.v*dt; o.y+=Math.sin(o.a)*o.v*dt;
+        o.beat+=dt*(2.2+o.v/cruise*1.6);
+        if(o.mood==='roll') o.roll+=o.rollV*dt;
+        var h0=hist[0]; if(!h0||Math.hypot(o.x-h0.x,o.y-h0.y)>2){ hist.unshift({x:o.x,y:o.y}); if(hist.length>200) hist.pop(); }
+        if(t>o.spout&&o.spout>0){ spout(); o.spout=t+rnd(7,12); }
+        scare();
+        var tail=along(L*.95);
+        if(Math.random()<dt*16) wake.push({x:tail.x+rnd(-6,6),y:tail.y+rnd(-6,6),life:1.2});
+        // when she brushes the bottom of the pond over the footer text, she flicks her tail and splashes it
+        if(wrap&&o.y>bot0-22&&t>o.splashAt){ var wr=wrap.getBoundingClientRect(), fr=cv.getBoundingClientRect(), wx=o.x+fr.left; if(wx>wr.left-20&&wx<wr.right+20){ splashFooter(o.x); o.splashAt=t+6; o.rollV=7.5; o.mood='roll'; o.moodUntil=t+.85; } }
+        // draw her, cell by cell
+        var img=draw(t), d=img.data, ox=o.x-S/2, oy=o.y-S/2;
+        var c0=Math.max(0,Math.floor(ox/cw)), c1=Math.min(Math.ceil(W/cw),Math.ceil((ox+S)/cw)), r0=Math.max(0,Math.floor(oy/ch)), r1=Math.min(Math.ceil(H/ch),Math.ceil((oy+S)/ch));
         for(var rr=r0;rr<r1;rr++) for(var cc=c0;cc<c1;cc++){
-          var px=Math.round(cc*cw+cw/2-left), py=Math.round(rr*ch+ch/2-top); if(px<0||py<0||px>=ow||py>=oh) continue;
-          var i=(py*ow+px)*4, al=d[i+3]; if(al<40) continue;
-          var v=d[i], hsh=hash(cc,rr+((t*3)|0)%2), X=cc*cw, Y=rr*ch;
-          if(al<170){ ctx.fillStyle='rgba(120,134,150,.8)'; ctx.fillText(hsh<.5?'.':':',X+cw/2,Y+ch/2+1); continue; }
-          if(v<60){ ctx.fillStyle='#101215'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#62707f'; ctx.fillText(BLK[(hsh*3)|0],X+cw/2,Y+ch/2+1); }
-          else if(v>200){ ctx.fillStyle='#e8ecea'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#aab4bb'; ctx.fillText(WHT[(hsh*2)|0],X+cw/2,Y+ch/2+1); }
-          else { ctx.fillStyle='#727a82'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#a3abb3'; ctx.fillText(GRY[(hsh*2)|0],X+cw/2,Y+ch/2+1); }
+          var px=Math.round(cc*cw+cw/2-ox), py=Math.round(rr*ch+ch/2-oy); if(px<0||py<0||px>=S||py>=S) continue;
+          var ii=(py*S+px)*4, al=d[ii+3]; if(al<40) continue;
+          var v=d[ii], hs=hash(cc,rr+((t*3)|0)%2), X=cc*cw, Y=rr*ch;
+          if(al<170){ ctx.fillStyle='rgba(170,184,198,.9)'; ctx.fillText(hs<.5?'.':':',X+cw/2,Y+ch/2+1); continue; }
+          if(v<30){ ctx.fillStyle='#07080a'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#8d9aa8'; ctx.fillText('#%@'[(hs*3)|0],X+cw/2,Y+ch/2+1); }
+          else if(v<80){ ctx.fillStyle='#1c2026'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#8a96a3'; ctx.fillText('=',X+cw/2,Y+ch/2+1); }
+          else if(v>200){ ctx.fillStyle='#e8ecea'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#aab4bb'; ctx.fillText(':.'[(hs*2)|0],X+cw/2,Y+ch/2+1); }
+          else { ctx.fillStyle='#727a82'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#a3abb3'; ctx.fillText('+=' [(hs*2)|0],X+cw/2,Y+ch/2+1); }
         }
-        // wake behind the flukes
-        if(Math.random()<dt*14) wake.push({x:x+L*1.05+Math.random()*10,y:base+bob+(Math.random()-.5)*L*.1,life:1.4});
-        // spout from the blowhole, just behind the eye on top of the head
-        if(t>spoutAt&&x<W-L*.3&&x>-L*.2){ var bx=x+.27*L, by=base+bob-.16*L;
-          for(var n=0;n<70;n++){ var col=Math.random()<.6; parts.push({x:bx+(Math.random()-.5)*8,y:by,vx:(col?(Math.random()-.5)*20:(Math.random()-.5)*110)-speed*.5,vy:-(col?120+Math.random()*80:60+Math.random()*70),life:1.3+Math.random()*.8,d:n*.012}); }
-          spoutAt=t+5+Math.random()*6; }
-        if(x<-L*1.25){ state='wait'; until=t+18+Math.random()*22; }
+        if(o.x<-L*1.3&&age>stay){ o.mode='away'; o.until=t+rnd(14,28); }
+        if(o.x>W+L*2||o.x<-L*3) { o.mode='away'; o.until=t+rnd(14,28); }
       }
       wake=wake.filter(function(w){ w.life-=dt; return w.life>0; });
-      wake.forEach(function(w){ ctx.fillStyle='rgba(150,190,220,'+(w.life/1.4*.7).toFixed(2)+')'; ctx.fillText(w.life>.8?'~':'-',Math.floor(w.x/cw)*cw+cw/2,Math.floor(w.y/ch)*ch+ch/2+1); });
-      parts=parts.filter(function(q){ if(q.d>0){ q.d-=dt; return true; } q.life-=dt; q.vy+=150*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; return q.life>0; });
-      parts.forEach(function(q){ if(q.d>0) return; var a2=Math.min(1,q.life/.6); ctx.fillStyle=q.vy<0?'rgba(244,250,255,'+a2.toFixed(2)+')':'rgba(176,214,244,'+a2.toFixed(2)+')';
-        ctx.fillText(q.vy<-60?'|':q.vy<0?':':q.life>.4?'*':'.',Math.floor(q.x/cw)*cw+cw/2,Math.floor(q.y/ch)*ch+ch/2+1); });
+      wake.forEach(function(w){ cell(w.x,w.y,w.life>.7?'~':'-','rgba(150,190,220,'+(w.life/1.2*.6).toFixed(2)+')'); });
+      rings=rings.filter(function(g){ g.life-=dt; g.r+=dt*70; return g.life>0; });
+      rings.forEach(function(g){ var n=Math.max(10,Math.round(g.r*.6)); for(var k=0;k<n;k++){ var a=k/n*6.283; cell(g.x+Math.cos(a)*g.r,g.y+Math.sin(a)*g.r*.7,'o','rgba(176,214,244,'+(g.life/1.2*.7).toFixed(2)+')'); } });
+      drops=drops.filter(function(q){ if(q.d>0){ q.d-=dt; return true; } q.life-=dt; q.vx*=Math.exp(-dt*1.5); q.vy*=Math.exp(-dt*1.5); q.x+=q.vx*dt; q.y+=q.vy*dt; return q.life>0; });
+      drops.forEach(function(q){ if(q.d>0) return; var a2=Math.min(1,q.life/.5); cell(q.x,q.y,q.life>1?'*':q.life>.5?':':'.','rgba(236,246,255,'+a2.toFixed(2)+')'); });
       raf=requestAnimationFrame(frame);
     }
-    size(); until=performance.now()/1000+4; addEventListener('resize',size);
+    size(); o.until=performance.now()/1000+4; addEventListener('resize',size);
     if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis=es[0].isIntersecting; if(vis&&!raf){ last=0; raf=requestAnimationFrame(frame); } }).observe(cv);
     raf=requestAnimationFrame(frame);
   }
