@@ -362,7 +362,7 @@
   }
 
   /* ---------- panes, one in each side margin of a section ---------- */
-  var PLAN={'s-work':['fernsB','fernsR'],'s-campus':['aroidsB','aroidsR'],'s-photos':['rainB','rainR'],'s-outside':['foodR','foodB']};
+  var PLAN={};   // no plants in the margins any more; the animals below still run, with nothing to land on
   var panes=[], running=false, raf=0, seed=7;
   function build(p){
     var W=p.el.clientWidth, H=p.el.clientHeight; if(W===p.W&&H===p.H) return; p.W=W; p.H=H;
