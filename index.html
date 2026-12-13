@@ -1,695 +1,431 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Austin Liu</title>
-<meta name="description" content="Austin Liu, a Vanderbilt economics and political science student writing about crypto markets, DeFi, and digital asset policy.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23C8372D'/%3E%3Ctext x='16' y='23.5' text-anchor='middle' font-size='21' font-weight='700' fill='%23F5F4EF' font-family='serif'%3E%E5%88%98%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&text=%E5%88%98%E4%B8%AD%E6%97%A5%E7%A6%8F%E5%B7%A5%E4%BD%9C%E6%A0%A1%E5%9B%AD%E5%93%81%E8%BF%91%E5%86%B5%E7%88%B1%E5%A5%BD&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --paper:#F5F4EF; --sheet:#FBF8F1; --c-work:#FBF8F1; --c-campus:#F2E8D3; --c-photos:#E3EAE0; --c-outside:#D8E3EC; --ink:#24282D; --soft:#646A70; --rule:#DCDCD3; --well:#EAEAE3;
-    --red:#C8372D; --gold:#D9A441; --sea:#2F4A63; --matcha:#5B7A5A; --rice:#EAE5D7; --mist:#E6EBE3;
-    --serif:'Newsreader',Georgia,serif; --sans:'Bricolage Grotesque',system-ui,sans-serif; --han:'Noto Serif SC',serif;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{background:var(--sheet) url(textures/paper.jpg);background-blend-mode:multiply;color:var(--ink);font:400 19px/1.65 var(--serif);font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(100,106,112,.45);transition:text-decoration-color .15s}
-  a:hover{text-decoration-color:var(--red)}
-  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
-
-  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
-  .prose{max-width:640px}
-  section{padding:72px 0}
-  h2{font:800 30px/1.1 var(--sans);letter-spacing:-.015em;margin-bottom:24px;text-wrap:balance}
-  .chop{display:inline-grid;vertical-align:middle;margin:-9px 0 -7px 12px;place-items:center;padding:5px 0 6px;width:23px;background:var(--red);color:#FBF3E4;border-radius:3px;font:700 13px/1.12 var(--han);letter-spacing:0;transform:rotate(-3deg);box-shadow:inset 0 0 0 1.5px rgba(251,243,228,.28)}
-  p+p{margin-top:16px}
-
-  /* hero band */
-  .hero{position:relative;overflow:hidden;background:var(--ink);color:var(--paper);padding:96px 0 96px;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 25px) no-repeat,url(textures/tear.svg) bottom left/1200px 26px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 25px) no-repeat,url(textures/tear.svg) bottom left/1200px 26px repeat-x}
-  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:#FFFDF8;pointer-events:none;-webkit-mask:url(textures/rim.svg) bottom left/1200px 26px repeat-x;mask:url(textures/rim.svg) bottom left/1200px 26px repeat-x}
-  .hero .wrap{position:relative}
-  .topo{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(245,244,239,.09);stroke-width:1.6;stroke-linejoin:round;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3) 15%,#000 70%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3) 15%,#000 70%)}
-  .topo .ix{stroke:rgba(245,244,239,.18);stroke-width:2.2}
-  .topo .sea{stroke:rgba(245,244,239,.055)}
-  .topo-cap{position:absolute;right:24px;bottom:36px;font-size:13px;color:rgba(245,244,239,.38)}
-  .hero .head{display:flex;align-items:center;gap:22px;margin-bottom:36px}
-  .hero img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--paper)}
-  .hero h1{font:800 clamp(44px,8vw,68px)/1 var(--sans);letter-spacing:-.025em;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .seal{display:inline-grid;place-items:center;width:1.5em;height:1.5em;background:var(--red);color:var(--paper);font:900 .42em/1 var(--han);border-radius:3px;transform:rotate(-4deg)}
-  .hero p{color:#D3D6D8}
-  .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:17px}
-  .hero a{text-decoration-color:rgba(245,244,239,.35)}
-  .hero a:hover{text-decoration-color:var(--gold)}
-
-  /* work + campus */
-  .rows{list-style:none;border-top:2px solid var(--ink)}
-  .rows li{padding:20px 0;border-bottom:1px solid var(--rule)}
-  .rows .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-  .rows .org{font:600 21px/1.3 var(--sans);letter-spacing:-.01em}
-  .rows .when{font-size:15px;color:var(--soft);white-space:nowrap}
-  .rows .role{color:var(--red);font-size:17px}
-  .rows .what{font-size:17px;margin-top:6px;max-width:640px}
-
-  /* photos band */
-  /* each section is its own sheet of paper; the sheet above tears over the one below */
-  .s-work,.s-campus,.s-photos,.s-outside,footer{background-image:url(textures/paper.jpg);background-blend-mode:multiply}
-  .s-work{background-color:var(--c-work)} .s-campus{background-color:var(--c-campus)}
-  .s-photos{background-color:var(--c-photos)} .s-outside{background-color:var(--c-outside)}
-  .edge{position:absolute;left:0;right:0;top:0;height:26px;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.13))}
-  .edge::before,.edge::after{content:"";position:absolute;inset:0;
-    -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:1200px 26px;mask-size:1200px 26px;
-    -webkit-mask-position:var(--tx,0px) 0;mask-position:var(--tx,0px) 0}
-  .edge::before{background:#FFFDF8;-webkit-mask-image:url(textures/tear.svg);mask-image:url(textures/tear.svg)}
-  .edge::after{top:-3px;background:var(--prev) url(textures/paper.jpg) 0 var(--bgy,0px);background-blend-mode:multiply;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 6px no-repeat,url(textures/rimtop.svg) var(--tx,0px) 3px/1200px 26px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 6px no-repeat,url(textures/rimtop.svg) var(--tx,0px) 3px/1200px 26px repeat-x}
-  .reel{margin-top:32px}
-  .reel-bar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
-  .reel-bar button{width:38px;height:38px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:background .15s,color .15s,opacity .15s}
-  .reel-bar button:hover:not(:disabled){background:var(--ink);color:var(--mist)}
-  .reel-bar button:disabled{opacity:.3;cursor:default}
-  .reel-bar svg{width:14px;height:14px}
-  .track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
-  .track::-webkit-scrollbar{display:none}
-  .track[data-fade="r"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--fade,56px)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - var(--fade,56px)),transparent)}
-  .track[data-fade="l"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade,56px));mask-image:linear-gradient(90deg,transparent,#000 var(--fade,56px))}
-  .track[data-fade="lr"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade,56px),#000 calc(100% - var(--fade,56px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fade,56px),#000 calc(100% - var(--fade,56px)),transparent)}
-  figure{flex:none;scroll-snap-align:start}
-  .tall figure{width:min(62vw,240px)}
-  .wide figure{width:min(78vw,440px)}
-  .shot{border-radius:6px;overflow:hidden;background:var(--well)}
-  .tall .shot{aspect-ratio:4/5}
-  .wide .shot{aspect-ratio:3/2}
-  .shot img{display:block;width:100%;height:100%;object-fit:cover}
-  figcaption{font-size:15px;color:var(--soft);margin-top:8px}
-
-  /* interests */
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .tile[class]{background-image:url(textures/paper.jpg);background-blend-mode:multiply}
-  .tile{border-radius:8px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px}
-  .pic{display:flex;align-items:center;gap:14px;height:72px}
-  .pic svg{height:60px;width:auto;max-width:100%}
-  .pic.tracks{height:auto;align-items:flex-end;gap:18px}
-  .tracks figure{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-  .tracks svg{height:auto;width:70px} .tracks figure+figure svg{width:98px}
-  .tracks figcaption{margin:0;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-  .tile h3{font:800 20px/1.15 var(--sans);letter-spacing:-.01em;margin-top:8px}
-  .tile p{font-size:16px;line-height:1.5;opacity:.88}
-  .t-f1{background:var(--rice);color:var(--ink)}
-  .t-vb{background:var(--gold);color:var(--ink)}
-  .t-map{background:var(--sea);color:var(--paper)}
-  .t-food{background:var(--matcha);color:var(--paper)}
-  .t-lang{background:var(--ink);color:var(--paper)}
-  .t-ai{background:var(--red);color:var(--paper)}
-
-  main{position:relative}
-  main section{position:relative}
-  /* ---------- hanging decorations: lanterns, knots, lattice ---------- */
-  .hang{position:absolute;top:0;z-index:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;transform-origin:50% 0}
-  .hang::before{content:"";width:1.5px;height:var(--s,60px);background:#B98A3A;opacity:.8}
-  .hang svg{display:block;width:var(--w,64px);height:auto;overflow:visible}
-  .motion .hang{animation:sway var(--t,6s) ease-in-out var(--sd,0s) infinite alternate}
-  @keyframes sway{from{rotate:-1.6deg}to{rotate:1.6deg}}
-  main .L{left:calc((50% - 380px)/2);translate:-50% 0} main .R{right:calc((50% - 380px)/2);translate:50% 0}
-  .hang.m{display:none;right:16px}
-  @media(max-width:1179px){.hang.L,.hang.R{display:none}.hang.m{display:flex}}
-  /* ---------- margin patterns (drawn in as you scroll) ---------- */
-  main section>.wrap{position:relative;z-index:1}
-  .pat{position:absolute;top:0;bottom:0;width:calc(50% - 392px);overflow:hidden;pointer-events:none;z-index:0}
-  .pat.pl{left:0;-webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.12) 100%)}
-  .pat.pr{right:0;-webkit-mask-image:linear-gradient(270deg,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(270deg,#000 0,rgba(0,0,0,.8) 55%,rgba(0,0,0,.12) 100%)}
-  .pat svg{display:block} .pat.pr svg{transform:scaleX(-1)}
-  .pat path{fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
-  .motion .pat path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1) var(--pd,0s)}
-  .motion .pat path.on{stroke-dashoffset:0}
-  @media(max-width:1179px){
-    .pat.pl{display:none}
-    .pat.pr{width:230px;height:200px;bottom:auto;-webkit-mask-image:radial-gradient(ellipse at 100% 0,#000 0,rgba(0,0,0,.5) 40%,transparent 72%);mask-image:radial-gradient(ellipse at 100% 0,#000 0,rgba(0,0,0,.5) 40%,transparent 72%)}
-  }
-  .furin .tz{transform-box:fill-box;transform-origin:50% 0}
-  .motion .furin .tz{animation:sway 2.6s ease-in-out infinite alternate}
-  .fret{height:13px;margin-bottom:22px;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='13'%3E%3Cpath d='M0 12H22V1H6V8H15V4.5' fill='none' stroke='%23D9A441' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/26px 13px round no-repeat}
-  @media(prefers-reduced-motion:reduce){.hang{animation:none!important}}
-  /* ---------- plants in the side margins (flora.js): they sit under the animals and never reach the text column ---------- */
-  .flora{position:absolute;top:0;bottom:0;width:calc(50% - 392px);overflow:hidden;pointer-events:none;z-index:0;display:none}
-  .flora svg{display:block;overflow:visible}
-  .flora.pl{left:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent)}
-  .flora.pr{right:0;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 70px),transparent)}
-  @media(min-width:1180px){.flora{display:block}}
-  /* ---------- ASCII animals (github.com/DesignerStephen1/ascii-animals, MIT): butterflies and frogs in the margins, koi in the last section and the footer pond ---------- */
-  .aa{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .aa-koi,.aa-orca{opacity:.9;cursor:pointer;-webkit-mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px);mask-image:linear-gradient(transparent 18px,#000 50px,#000 168px,transparent 204px)}
-  .aa-orca{pointer-events:none;opacity:1}
-  /* section animals keep to the side margins, below the hanging decorations, and slip under the text column */
-  .aa-sec{z-index:0;opacity:.7;display:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 470px),transparent calc(50% - 395px),transparent calc(50% + 395px),#000 calc(50% + 470px)),linear-gradient(transparent 250px,#000 380px);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 calc(50% - 470px),transparent calc(50% - 395px),transparent calc(50% + 395px),#000 calc(50% + 470px)),linear-gradient(transparent 250px,#000 380px);mask-composite:intersect}
-  .aa-sec[data-animal="koi"]{opacity:.8}
-  @media(min-width:1180px){.aa-sec{display:block}}
-  footer .wrap{position:relative;pointer-events:none}
-  footer .wrap.bonk{animation:bonk .7s cubic-bezier(.3,1.6,.5,1)}
-  @keyframes bonk{0%{transform:none}25%{transform:translateY(5px) rotate(-.6deg)}55%{transform:translateY(-3px) rotate(.4deg)}80%{transform:translateY(1px)}100%{transform:none}}
-  footer .note{opacity:.6}
-  footer{position:relative;padding:210px 0 44px;font-size:15px;color:#9AA0A6;background-color:var(--ink)}
-
-  @media(max-width:720px){
-    .tiles{grid-template-columns:1fr 1fr}
-  }
-  @media(max-width:560px){
-    body{font-size:18px}
-    section{padding:56px 0}
-    .hero{padding:64px 0 72px}
-    .hero img{width:68px;height:68px}
-    footer{padding-top:190px}
-    footer .note{display:block;margin-top:2px} footer .dot{display:none}
-    .aa-koi,.aa-orca{-webkit-mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px);mask-image:linear-gradient(transparent 18px,#000 46px,#000 148px,transparent 184px)}
-    .rows .top{flex-direction:column;gap:0}
-    .tiles{grid-template-columns:1fr}
-    .track{--fade:34px}
-    .tile{min-height:0}
-  }
-  /* scroll motion (only when JS runs and motion is allowed) */
-  .topo{will-change:transform}
-  .motion .topo path{stroke-dasharray:1;stroke-dashoffset:1;animation:topo-draw 2.2s cubic-bezier(.4,0,.2,1) var(--td,0s) forwards}
-  @keyframes topo-draw{to{stroke-dashoffset:0}}
-  .motion .tile .pic svg>*{stroke-dasharray:1;stroke-dashoffset:1}
-  .motion .tile.drawn .pic svg>*{stroke-dashoffset:0;transition:stroke-dashoffset var(--dur,1.6s) cubic-bezier(.45,0,.2,1) calc(var(--d,0s) + var(--sd,0s))}
-  @media(prefers-reduced-motion:reduce){.track{scroll-behavior:auto}*{transition:none!important}}
-</style>
-<script>
-(function(){
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');
-  // elevation maps: ETOPO 10-arc-minute (NOAA), one picked at random on each visit
-  var M=[["granada", "Sierra Nevada and Granada, Spain"], ["geneva", "Lake Geneva and the Alps"], ["chongqing", "Chongqing and the Sichuan Basin, China"], ["kyoto", "Kyoto and central Honshu, Japan"], ["hawaii", "O'ahu and the Hawaiian Islands"], ["atlas", "The Atlas Mountains, Morocco"], ["iceland", "Iceland"], ["himalaya", "Everest and the Himalaya"], ["taiwan", "Taiwan"], ["socal", "The San Gabriel Mountains, California"], ["altiplano", "Lake Titicaca and the Altiplano, Andes"], ["newzealand", "The Southern Alps, New Zealand"], ["sicily", "Mount Etna and Sicily, Italy"], ["srilanka", "The Central Highlands, Sri Lanka"], ["korea", "The Korean Peninsula"], ["kamchatka", "The volcanoes of Kamchatka, Russia"], ["patagonia", "Torres del Paine and Patagonia, Chile"], ["cascades", "Mount Rainier and Puget Sound, Washington"], ["sierra", "Yosemite and the Sierra Nevada, California"], ["pyrenees", "The Pyrenees, France and Spain"], ["caucasus", "The Caucasus, between two seas"], ["canaries", "Mount Teide and the Canary Islands"], ["hokkaido", "Hokkaido, Japan"], ["tasmania", "Tasmania, Australia"], ["cumberland", "Cumberland Mountains, Tennessee"]], last=null;
-  try{last=localStorage.getItem('topo')}catch(e){}
-  var pool=M.filter(function(m){return m[0]!==last}), pick=pool[Math.floor(Math.random()*pool.length)];
-  try{localStorage.setItem('topo',pick[0])}catch(e){}
-  window.__topo={name:pick[1],svg:fetch('topo/'+pick[0]+'.svg').then(function(r){return r.ok?r.text():''}).catch(function(){return ''})};
-})();
-</script>
-</head>
-<body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="d-lantern" viewBox="0 0 90 196"><defs><radialGradient id="lg" cx="50%" cy="46%" r="50%"><stop offset="0" stop-color="#FFD88A" stop-opacity=".62"/><stop offset=".55" stop-color="#F29A4A" stop-opacity=".2"/><stop offset="1" stop-color="#F29A4A" stop-opacity="0"/></radialGradient></defs><circle cx="45" cy="5" r="3.6" fill="none" stroke="#D9A441" stroke-width="1.6"/><path d="M32 10h26l5 10H27z" fill="#D9A441"/><rect x="27" y="19" width="36" height="4.5" fill="#B5852F"/><ellipse cx="45" cy="63" rx="41" ry="41" fill="#C8372D"/><ellipse cx="45" cy="63" rx="36" ry="38" fill="url(#lg)"/><g fill="none" stroke="#9F251C" stroke-width="1.2" opacity=".85"><ellipse cx="45" cy="63" rx="29" ry="40.5"/><ellipse cx="45" cy="63" rx="15.5" ry="40.5"/><path d="M45 23v80"/></g><path d="M12 39Q45 27 78 39M12 87Q45 99 78 87" fill="none" stroke="#D9A441" stroke-width="1.6" stroke-linecap="round"/><rect x="27" y="102.5" width="36" height="4.5" fill="#B5852F"/><path d="M27 107h36l-5 9H32z" fill="#D9A441"/><path d="M45 116v8M45 136v8" stroke="#D9A441" stroke-width="1.5"/><rect x="40" y="125" width="10" height="10" rx="1.5" transform="rotate(45 45 130)" fill="none" stroke="#C8372D" stroke-width="2.6"/><rect x="39.5" y="143" width="11" height="6" rx="1.5" fill="#D9A441"/><path d="M39.5 145.5h11" stroke="#B5852F" stroke-width="1"/><path d="M40.5 149h9l2.9 44q-7.4 5 -14.8 0z" fill="#C8372D"/><path d="M43.0 151L41.2 193M45 151V195M47.0 151L48.8 193" stroke="#9F251C" stroke-width=".9" fill="none" stroke-linecap="round"/></symbol><symbol id="d-knot" viewBox="0 0 120 252"><g fill="none" stroke="#C8372D" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="12" r="7.5"/><path d="M60 19.500V30M60 118v9"/><path d="M24 62C-2 48 -2 100 24 86M96 62C122 48 122 100 96 86M31 67C16 60 16 88 31 81M89 67C104 60 104 88 89 81"/><g transform="translate(60 74) rotate(45)"><path d="M-27 -21H27M-21 -27V27M-27 -7H27M-7 -27V27M-27 7H27M7 -27V27M-27 21H27M21 -27V27M27 -21a7 7 0 0 1 0 14M-27 -21a7 7 0 0 0 0 14M-21 27a7 7 0 0 0 14 0M-21 -27a7 7 0 0 1 14 0M27 7a7 7 0 0 1 0 14M-27 7a7 7 0 0 0 0 14M7 27a7 7 0 0 0 14 0M7 -27a7 7 0 0 1 14 0"/></g><rect x="54" y="128" width="12" height="12" rx="2" transform="rotate(45 60 134)"/></g><g fill="none" stroke="#E8776B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><circle cx="60" cy="12" r="7.5"/><path d="M60 19.500V30M60 118v9"/><path d="M24 62C-2 48 -2 100 24 86M96 62C122 48 122 100 96 86M31 67C16 60 16 88 31 81M89 67C104 60 104 88 89 81"/><g transform="translate(60 74) rotate(45)"><path d="M-27 -21H27M-21 -27V27M-27 -7H27M-7 -27V27M-27 7H27M7 -27V27M-27 21H27M21 -27V27M27 -21a7 7 0 0 1 0 14M-27 -21a7 7 0 0 0 0 14M-21 27a7 7 0 0 0 14 0M-21 -27a7 7 0 0 1 14 0M27 7a7 7 0 0 1 0 14M-27 7a7 7 0 0 0 0 14M7 27a7 7 0 0 0 14 0M7 -27a7 7 0 0 1 14 0"/></g><rect x="54" y="128" width="12" height="12" rx="2" transform="rotate(45 60 134)"/></g><path d="M60 142v6" stroke="#C8372D" stroke-width="3"/><circle cx="60" cy="152" r="5" fill="#D9A441"/><rect x="53.5" y="158" width="13" height="6" rx="1.5" fill="#D9A441"/><path d="M53.5 160.5h13" stroke="#B5852F" stroke-width="1"/><path d="M54.5 164h11l3.5 82q-9.0 5 -18.0 0z" fill="#C8372D"/><path d="M57.6 166L55.4 246M60 166V248M62.4 166L64.6 246" stroke="#9F251C" stroke-width=".9" fill="none" stroke-linecap="round"/></symbol><symbol id="d-fu" viewBox="0 0 130 236"><circle cx="65" cy="5" r="3.6" fill="none" stroke="#D9A441" stroke-width="1.6"/><path d="M65 9v5" stroke="#D9A441" stroke-width="1.5"/><g transform="translate(65 72) rotate(45)"><rect x="-46" y="-46" width="92" height="92" rx="2" fill="#C8372D"/><g fill="none" stroke="#D9A441"><rect x="-41" y="-41" width="82" height="82" stroke-width="1.4" opacity=".0"/><rect x="-37.500" y="-37.500" width="75" height="75" stroke-width=".9" opacity=".75"/><g stroke-width="1.5"><path d="M-41 -30V-41H-30M-41 -34.5H-34.500V-41" transform="rotate(0)"/><path d="M-41 -30V-41H-30M-41 -34.5H-34.500V-41" transform="rotate(90)"/><path d="M-41 -30V-41H-30M-41 -34.5H-34.500V-41" transform="rotate(180)"/><path d="M-41 -30V-41H-30M-41 -34.5H-34.500V-41" transform="rotate(270)"/></g></g></g><text x="65" y="91" text-anchor="middle" font-family="'Noto Serif SC',serif" font-weight="900" font-size="52" fill="#EFCB74">福</text><path d="M65 137v7" stroke="#D9A441" stroke-width="1.5"/><circle cx="65" cy="148" r="4.6" fill="#D9A441"/><rect x="59.0" y="154" width="12" height="6" rx="1.5" fill="#D9A441"/><path d="M59.0 156.5h12" stroke="#B5852F" stroke-width="1"/><path d="M60.0 160h10l3.2 68q-8.2 5 -16.4 0z" fill="#C8372D"/><path d="M62.8 162L60.8 228M65 162V230M67.2 162L69.2 228" stroke="#9F251C" stroke-width=".9" fill="none" stroke-linecap="round"/></symbol></svg>
-<header class="hero">
-  <svg class="topo" viewBox="0 0 1209 550" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"></svg>
-  <span class="topo-cap"></span>
-  <div class="wrap">
-    <div class="head">
-      <img src="headshot.jpg" alt="Austin Liu" width="176" height="176">
-    </div>
-    <h1>Austin Liu <span class="seal" aria-hidden="true">刘</span></h1>
-    <div class="prose" style="margin-top:28px">
-      <p>I'm a junior at Vanderbilt studying economics and political science, with a minor in data science. I spend most of my time on crypto research: how DeFi holds up under stress, how people keep digital assets safe, and how new U.S. rules are redrawing the lines around both.</p>
-    </div>
-    <div class="links">
-      <a href="mailto:austin@austinpliu.com">austin@austinpliu.com</a>
-      <a href="https://linkedin.com/in/austinpliu">LinkedIn</a>
-      <a href="https://medium.com/@austinpliu">Medium</a>
-    </div>
-  </div>
-</header>
-
-<main>
-  <section class="s-work">
-    <i class="hang L" style="--s:64px;--w:74px;--t:7s;--sd:-1s;margin-left:-44px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang L" style="--s:176px;--w:52px;--t:5.5s;--sd:-3s;margin-left:52px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang R" style="--s:90px;--w:92px;--t:7s;--sd:-2s;" aria-hidden="true"><svg viewBox="0 0 120 252"><use href="#d-knot"/></svg></i>
-    <i class="hang m" style="--s:14px;--w:30px;--t:6s;--sd:-1s;" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <div class="wrap">
-      <h2>Work <span class="chop" aria-hidden="true">工<br>作</span></h2>
-      <ul class="rows">
-        <li>
-          <div class="top"><span class="org">Coinbase</span><span class="when">Summer 2027</span></div>
-          <div class="role">Incoming intern, Sales, Trading &amp; Prime</div>
-          <p class="what">Earned the offer by placing in the top 20 of the Institutional Client Strategy Challenge.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org">Mangrove AI</span><span class="when">2026 – now</span></div>
-          <div class="role">Research and product analyst</div>
-          <p class="what">I write four to six research pieces a month, built the company's Discord community from an empty server, and wrote a Python tool that found 26 issues in the trading API.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org">Cipher Chain Capital</span><span class="when">2026 – now</span></div>
-          <div class="role">Research writer</div>
-          <p class="what">Long-form research on self-custody, how DeFi exploits spread from one protocol to the next, and what the CLARITY Act means for custody.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org">GEODIS Logistics</span><span class="when">Summer 2025</span></div>
-          <div class="role">Operations intern</div>
-          <p class="what">Found two bottlenecks across three warehouse shifts, saving $34,000 a year in labor.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="s-campus split">
-    <canvas class="aa aa-sec" data-animal="butterflies" aria-hidden="true"></canvas>
-    <i class="hang L" style="--s:110px;--w:108px;--t:6s;--sd:-1s;" aria-hidden="true"><svg viewBox="0 0 130 236"><use href="#d-fu"/></svg></i>
-    <i class="hang R" style="--s:140px;--w:64px;--t:6.5s;--sd:-2s;" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang m" style="--s:10px;--w:44px;--t:6s;--sd:-2s;" aria-hidden="true"><svg viewBox="0 0 130 236"><use href="#d-fu"/></svg></i>
-    <i class="edge" style="--prev:var(--c-work);--tx:-310px" aria-hidden="true"></i>
-    <div class="wrap">
-      <h2>On campus <span class="chop" aria-hidden="true">校<br>园</span></h2>
-      <ul class="rows">
-        <li>
-          <div class="top"><span class="org">Vanderbilt Blockchain</span><span class="when">2024 – now</span></div>
-          <div class="role">Head of marketing</div>
-          <p class="what">Brought in Coinbase, Gemini, Jupiter, and Bitcoin Park for career events, and write a weekly policy newsletter for 450+ students and alumni.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org">AnchorDAO</span><span class="when">2024 – now</span></div>
-          <div class="role">Research analyst, Vanderbilt chapter</div>
-          <p class="what">Our student fund finished first of 17 university chapters in 2025–26, up about 52% measured in ETH.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org">Stand With Crypto Alliance</span><span class="when">2025 – now</span></div>
-          <div class="role">College representative</div>
-          <p class="what">Vanderbilt's link to the national network. Ran four policy events for 160+ students.</p>
-        </li>
-      </ul>
-      <h2 style="margin-top:56px">Projects and writing <span class="chop" aria-hidden="true">作<br>品</span></h2>
-      <ul class="rows">
-        <li>
-          <div class="top"><span class="org"><a href="https://atlaswatch.austinpliu.com/">AtlasWatch</a></span><span class="when">2026</span></div>
-          <div class="role">Live global survey map</div>
-          <p class="what">A live world map that tracks maritime security, natural hazards, and activity in space in one place, with shipping chokepoints marked and a running ticker of oil prices and seismic readings.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org"><a href="/defidashboard/">DeFi Research Dashboard</a></span><span class="when">2026</span></div>
-          <div class="role">Research tool for DeFi protocols and tokens</div>
-          <p class="what">Tracks TVL, fees, revenue, stablecoins, governance votes and upcoming catalysts for the protocols I follow, refreshed every six hours from free public sources, with every number linked to where it came from.</p>
-        </li>
-        <li>
-          <div class="top"><span class="org"><a href="https://medium.com/@austinpliu">Medium</a></span><span class="when">2025 – now</span></div>
-          <div class="role">Independent writing, published through Coinmonks</div>
-          <p class="what">20+ articles on tokenized real-world assets, custody design, oracles, privacy protocols, prediction markets, and Bitcoin's drawdown cycles.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="s-photos photos">
-    <canvas class="aa aa-sec" data-animal="frogs" aria-hidden="true"></canvas>
-    <i class="hang L" style="--s:120px;--w:80px;--t:7s;--sd:-0s;" aria-hidden="true"><svg viewBox="0 0 120 252"><use href="#d-knot"/></svg></i>
-    <i class="hang R" style="--s:96px;--w:66px;--t:6.5s;--sd:-0s;margin-right:-46px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang R" style="--s:214px;--w:48px;--t:5.5s;--sd:-2s;margin-right:46px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang m" style="--s:18px;--w:26px;--t:5.5s;--sd:-2s;right:54px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang m" style="--s:6px;--w:32px;--t:6.5s;--sd:-0s;" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="edge" style="--prev:var(--c-campus);--tx:-655px" aria-hidden="true"></i>
-    <div class="wrap">
-      <h2>Lately <span class="chop" aria-hidden="true">近<br>况</span></h2>
-      <p class="prose">I just got back from Iceland, where I spent fall break on Geological Filmmaking, a Vanderbilt travel course on filming the landscape and the geology that shaped it.</p>
-      <div class="reel tall" data-reel>
-        <div class="reel-bar">
-          <button type="button" data-prev aria-label="Previous photo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg></button>
-          <button type="button" data-next aria-label="Next photo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg></button>
-        </div>
-        <div class="track" tabindex="0" aria-label="Vertical photos">
-          <figure><div class="shot"><img src="photos/gorge-inside.jpg" alt="Looking up inside Rauðfeldsgjá" loading="eager"></div><figcaption>Looking up inside Rauðfeldsgjá</figcaption></figure>
-          <figure><div class="shot"><img src="photos/waterfall-top.jpg" alt="At the top of Skógafoss" loading="eager"></div><figcaption>At the top of Skógafoss</figcaption></figure>
-          <figure><div class="shot"><img src="photos/gorge-entrance.jpg" alt="The mouth of Rauðfeldsgjá in the fog" loading="lazy"></div><figcaption>The mouth of Rauðfeldsgjá in the fog</figcaption></figure>
-          <figure><div class="shot"><img src="photos/lava-field.jpg" alt="Suited up on a fresh lava field at Reykjanes" loading="lazy"></div><figcaption>Suited up on a fresh lava field at Reykjanes</figcaption></figure>
-          <figure><div class="shot"><img src="photos/red-crater.jpg" alt="Oxidized red basalt at Stampar" loading="lazy"></div><figcaption>Oxidized red basalt at Stampar</figcaption></figure>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Austin Liu</title>
+    <meta name="theme-color" content="#332640" />
+    <meta
+      name="description"
+      content="Austin Liu studies economics and political science at Vanderbilt and writes about crypto markets, DeFi and digital asset policy. Explore his work, projects and photos."
+    />
+    <link rel="icon" href="room/seal.svg" />
+    <link rel="preload" as="image" href="room/dusk.webp" />
+    <link rel="stylesheet" href="room/style.css?v=2" />
+    <script defer src="room/main.js?v=2"></script>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      style="position: absolute; width: 0; height: 0"
+      aria-hidden="true"
+    >
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="2" y="4.5" width="20" height="15" rx="2.5" />
+        <path d="m3 6 9 7 9-7" />
+      </symbol>
+      <symbol id="linkedin" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M19.5 2h-15A2.5 2.5 0 0 0 2 4.5v15A2.5 2.5 0 0 0 4.5 22h15a2.5 2.5 0 0 0 2.5-2.5v-15A2.5 2.5 0 0 0 19.5 2ZM8.1 19H5.2V9.5h2.9ZM6.65 8.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4ZM19 19h-3v-5c0-2.8-3.2-2.6-3.2 0v5h-3V9.5h2.9v1.3c1.4-2.6 6.3-2.6 6.3 2.5Z"
+        />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.29-3.7-1.29-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.7-1.47-2.44-.28-5-1.22-5-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.46 10.46 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91a4.26 4.26 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.02.75 2.07v2.97c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"
+        />
+      </symbol>
+      <symbol id="medium" viewBox="0 0 24 24" stroke="none" fill="currentColor">
+        <ellipse cx="6.7" cy="12" rx="6.4" ry="6.7" />
+        <ellipse cx="17" cy="12" rx="3.2" ry="6.4" />
+        <ellipse cx="22.5" cy="12" rx="1.2" ry="5.8" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.4" />
+        <path
+          d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.3 4.3 6 6M18 18l1.7 1.7M4.3 19.7 6 18M18 6l1.7-1.7"
+        />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M20.8 14A9 9 0 0 1 10 3.2a9 9 0 1 0 10.8 10.8Z" />
+        <path d="M17 3v6m-3-3h6" />
+      </symbol>
+      <symbol id="rain" viewBox="0 0 24 24">
+        <path
+          d="M6 15a4.5 4.5 0 0 1 .5-9 6.2 6.2 0 0 1 11.6 2A3.6 3.6 0 0 1 19 15H6M8 18l-1 2m6-2-1.5 3m6-3-1 2"
+        />
+      </symbol>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h11" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4" /></symbol>
+      <symbol id="skip" viewBox="0 0 24 24">
+        <path d="M5 5v14l11-7Z" fill="currentColor" />
+        <path d="M19 5v14" stroke-width="2.5" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M14 5l7 7-7 7" /></symbol>
+      <symbol id="swoop" viewBox="0 0 64 46"><path d="M3 4Q9 36 58 36M47 25l12 11-14 7" /></symbol>
+    </svg>
+    <main>
+      <div id="view" tabindex="-1">
+        <div id="room">
+          <img
+            class="scene"
+            src="room/dusk.webp"
+            alt="A lamp lights a wooden desk overlooking cherry blossoms and the Tokyo skyline."
+            fetchpriority="high"
+            draggable="false"
+          />
+          <img
+            class="scene"
+            id="day"
+            src="room/morning.webp"
+            alt=""
+            fetchpriority="low"
+            draggable="false"
+          />
+          <div id="weather" aria-hidden="true"></div>
+          <div class="glow"></div>
+          <header id="intro">
+            <div class="sheet">
+              <h1>Austin Liu<img src="room/seal.svg" alt="刘" lang="zh" /></h1>
+              <svg class="underline" viewBox="0 0 220 13" aria-hidden="true">
+                <path
+                  d="M3 10Q70 -1 217 5Q123 4 68 10"
+                  stroke="#e68474"
+                  stroke-width="3"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <p>
+                I study economics and political science at Vanderbilt and write about crypto markets and
+                policy.
+              </p>
+              <nav aria-label="Contact and profiles">
+                <a
+                  href="mailto:austin@austinpliu.com"
+                  aria-label="Email Austin"
+                  title="austin@austinpliu.com"
+                  ><svg><use href="#mail" /></svg
+                ></a>
+                <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" title="LinkedIn"
+                  ><svg><use href="#linkedin" /></svg
+                ></a>
+                <a href="https://github.com/austinpliu" aria-label="GitHub" title="GitHub"
+                  ><svg><use href="#github" /></svg
+                ></a>
+                <a href="https://medium.com/@austinpliu" aria-label="Medium" title="Medium"
+                  ><svg><use href="#medium" /></svg
+                ></a>
+              </nav>
+              <button id="kitty" aria-label="Say hi to the cat">
+                <span>♡</span>
+                <pre>
+ /\_/\
+( •ᴗ• )
+ /   づ</pre>
+              </button>
+            </div>
+          </header>
+          <button class="object primary" id="resume" data-open="work">
+            <span
+              >Résumé<svg><use href="#swoop" /></svg
+            ></span>
+          </button>
+          <button class="object primary" id="laptop" data-open="projects">
+            <span
+              >Projects<svg><use href="#swoop" /></svg
+            ></span>
+          </button>
+          <button class="object primary" id="camera" data-open="photos">
+            <span
+              >Photos<svg><use href="#swoop" /></svg
+            ></span>
+          </button>
+          <button class="object" id="cat" aria-label="Pet the cat"></button>
+          <button class="object" id="lamp" aria-label="Change the light"></button>
+          <button class="object" id="radio" aria-label="Play music"></button>
+          <button class="object" id="bowl" aria-label="Order ramen"></button>
+          <button class="object" id="map" data-open="atlas" aria-label="AtlasWatch"></button>
+          <button class="object" id="car" data-open="race" aria-label="Lights out"></button>
+          <button class="object" id="ball" data-open="rally" aria-label="Keep it up"></button>
+          <button class="object" id="flowers" aria-label="Scatter petals"></button>
+          <button class="object" id="chime" aria-label="Ring the chime"></button>
+          <button class="object" id="daruma" aria-label="Make a wish"></button>
+          <button class="object" id="postcard" data-open="photos" aria-label="Iceland postcards"></button>
+          <button class="object" id="prints" data-open="photos" aria-label="Open photo album"></button>
+          <button class="object" id="lantern" aria-label="Change the light"></button>
+          <div id="speech" role="status"></div>
         </div>
       </div>
-
-      <div class="reel wide" data-reel>
-        <div class="reel-bar">
-          <button type="button" data-prev aria-label="Previous photo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg></button>
-          <button type="button" data-next aria-label="Next photo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg></button>
-        </div>
-        <div class="track" tabindex="0" aria-label="Horizontal photos">
-          <figure><div class="shot"><img src="photos/lowlands.jpg" alt="Standing on top of the Gerðuberg cliffs" loading="eager"></div><figcaption>Standing on top of the Gerðuberg cliffs</figcaption></figure>
-          <figure><div class="shot"><img src="photos/sea-cliffs.jpg" alt="Sea cliffs on the Arnarstapi coastal path" loading="eager"></div><figcaption>Sea cliffs on the Arnarstapi coastal path</figcaption></figure>
-          <figure><div class="shot"><img src="photos/basalt-mountain.jpg" alt="Layers of old lava flows stacked into a mountain" loading="lazy"></div><figcaption>Layers of old lava flows stacked into a mountain</figcaption></figure>
-          <figure><div class="shot"><img src="photos/glacier-coast.jpg" alt="Snæfellsjökull across the bay" loading="lazy"></div><figcaption>Snæfellsjökull across the bay</figcaption></figure>
-          <figure><div class="shot"><img src="photos/glacier-lagoon.jpg" alt="At the foot of Sólheimajökull" loading="lazy"></div><figcaption>At the foot of Sólheimajökull</figcaption></figure>
-          <figure><div class="shot"><img src="photos/class-glacier.jpg" alt="The class at Sólheimajökull" loading="lazy"></div><figcaption>The class at Sólheimajökull</figcaption></figure>
-          <figure><div class="shot"><img src="photos/pho.jpg" alt="Pho with the class in Reykjavík" loading="lazy"></div><figcaption>Pho with the class in Reykjavík</figcaption></figure>
-          <figure><div class="shot"><img src="photos/blue-water.jpg" alt="Milky blue water through mossy lava" loading="lazy"></div><figcaption>Milky blue water through mossy lava</figcaption></figure>
-          <figure><div class="shot"><img src="photos/moonrise.jpg" alt="Moonrise over the sea" loading="lazy"></div><figcaption>Moonrise over the sea</figcaption></figure>
-          <figure><div class="shot"><img src="photos/church.jpg" alt="Hvalsneskirkja in the fog" loading="lazy"></div><figcaption>Hvalsneskirkja in the fog</figcaption></figure>
-          <figure><div class="shot"><img src="photos/gorge-group.jpg" alt="Inside Rauðfeldsgjá with friends" loading="lazy"></div><figcaption>Inside Rauðfeldsgjá with friends</figcaption></figure>
-        </div>
+      <div id="player" class="glass" role="group" aria-label="Lo-fi player">
+        <div id="record"></div>
+        <span id="title" aria-live="polite">Tokyo Dusk</span>
+        <button id="prev" aria-label="Previous track">
+          <svg><use href="#skip" /></svg>
+        </button>
+        <button id="music" aria-label="Play music">
+          <svg><use href="#play" /></svg>
+        </button>
+        <button id="next" aria-label="Next track">
+          <svg><use href="#skip" /></svg>
+        </button>
       </div>
-    </div>
-  </section>
-
-  <section class="s-outside">
-    <canvas class="aa aa-sec" data-animal="koi" aria-hidden="true"></canvas>
-    <i class="hang L furin" style="--s:84px;--w:60px;--t:7s;--sd:-3s;" aria-hidden="true"><svg viewBox="0 0 70 196"><circle cx="35" cy="5" r="3.4" fill="none" stroke="#B98A3A" stroke-width="1.5"/><path d="M8 44a27 30 0 0 1 54 0q0 5-3 7H11q-3-2-3-7z" fill="rgba(47,74,99,.14)" stroke="#2F4A63" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 36a21 23 0 0 1 9-16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><g fill="#C8372D"><path d="M27 37q6-8 13-2q-7 8-13 2z"/><path d="M40 35l7-5q-1 5 1 9z"/><circle cx="50" cy="26" r="1.6"/><circle cx="24" cy="27" r="1.2"/></g><path d="M35 51v32" stroke="#B98A3A" stroke-width="1.3"/><circle cx="35" cy="66" r="3.6" fill="#D9A441"/><g class="tz"><rect x="25" y="83" width="20" height="104" rx="1" fill="#FBF8F1" stroke="#C8372D" stroke-width="1.1"/><path d="M29 96q6-6 12 0M29 104q6-6 12 0" fill="none" stroke="#2F4A63" stroke-width="1" opacity=".55"/><path d="M35 116v62" stroke="#C8372D" stroke-width="1.1" stroke-dasharray="1 5" stroke-linecap="round"/></g></svg></i>
-    <i class="hang R" style="--s:120px;--w:58px;--t:6s;--sd:-1s;margin-right:40px" aria-hidden="true"><svg viewBox="0 0 90 196"><use href="#d-lantern"/></svg></i>
-    <i class="hang R" style="--s:60px;--w:62px;--t:7s;--sd:-3s;margin-right:-54px" aria-hidden="true"><svg viewBox="0 0 120 252"><use href="#d-knot"/></svg></i>
-    <i class="hang m furin" style="--s:6px;--w:30px;--t:7s;--sd:-3s;" aria-hidden="true"><svg viewBox="0 0 70 196"><circle cx="35" cy="5" r="3.4" fill="none" stroke="#B98A3A" stroke-width="1.5"/><path d="M8 44a27 30 0 0 1 54 0q0 5-3 7H11q-3-2-3-7z" fill="rgba(47,74,99,.14)" stroke="#2F4A63" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 36a21 23 0 0 1 9-16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><g fill="#C8372D"><path d="M27 37q6-8 13-2q-7 8-13 2z"/><path d="M40 35l7-5q-1 5 1 9z"/><circle cx="50" cy="26" r="1.6"/><circle cx="24" cy="27" r="1.2"/></g><path d="M35 51v32" stroke="#B98A3A" stroke-width="1.3"/><circle cx="35" cy="66" r="3.6" fill="#D9A441"/><g class="tz"><rect x="25" y="83" width="20" height="104" rx="1" fill="#FBF8F1" stroke="#C8372D" stroke-width="1.1"/><path d="M29 96q6-6 12 0M29 104q6-6 12 0" fill="none" stroke="#2F4A63" stroke-width="1" opacity=".55"/><path d="M35 116v62" stroke="#C8372D" stroke-width="1.1" stroke-dasharray="1 5" stroke-linecap="round"/></g></svg></i>
-    <i class="edge" style="--prev:var(--c-photos);--tx:-140px" aria-hidden="true"></i>
-    <div class="wrap">
-      <h2>Outside of work <span class="chop" aria-hidden="true">爱<br>好</span></h2>
-      <!-- Icons: Tabler Icons (MIT, tabler.io); Iconoven ramen-bowl (MIT); Pinhead "person-spiking-volleyball" (CC0); Baku and Suzuka outlines from bacinger/f1-circuits (MIT); あ and 中 strokes from KanjiVG by Ulrich Apel (CC BY-SA 3.0, kanjivg.tagaini.net) -->
-      <div class="tiles">
-        <div class="tile t-f1">
-          <div class="pic tracks"><figure><svg viewBox="-2 -2 104.0 77.6" fill="none" stroke="currentColor" stroke-width="2.116" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M93.5 18.1L97.9 16.2L99.4 15.5L99.6 15.3L99.8 15.2L99.9 14.9L100.0 14.7L100.0 14.5L100.0 14.2L99.9 13.9L99.5 12.9L98.3 10.4L97.5 8.7L96.3 5.9L95.5 4.1L94.2 1.2L93.7 0.2L93.5 0.1L93.4 0.0L93.1 0.0L91.6 0.5L87.4 2.2L84.3 3.5L79.2 5.4L75.1 7.2L68.1 10.3L63.8 12.3L57.7 15.1L55.5 16.1L55.0 16.4L54.8 16.7L54.7 17.3L55.4 19.4L57.7 24.8L58.4 26.8L58.4 27.2L57.9 27.5L56.3 28.2L54.8 28.9L51.8 30.2L50.1 31.0L48.0 32.3L46.9 32.9L45.8 33.7L45.2 34.1L44.7 34.7L44.5 35.2L44.5 35.8L44.7 36.3L45.0 37.1L45.0 37.5L44.9 37.8L44.8 38.1L44.4 38.5L42.9 39.6L39.0 42.6L36.7 44.3L34.0 46.4L32.7 47.4L31.5 48.3L31.0 48.7L30.6 49.0L30.3 49.1L30.0 49.1L29.8 49.0L29.5 48.6L28.9 47.1L27.4 42.7L26.8 41.1L26.5 40.4L26.4 40.1L26.1 40.0L25.9 40.0L25.5 40.2L25.2 40.1L24.7 39.8L24.5 39.7L24.1 39.5L23.7 39.4L22.9 39.5L22.5 39.5L22.1 39.4L21.9 39.3L21.7 39.2L21.6 39.0L21.4 38.5L21.3 38.1L21.0 37.2L20.8 36.8L20.6 36.4L20.3 36.3L19.9 36.3L19.2 36.5L17.4 37.1L16.3 37.6L14.8 38.2L13.1 39.0L9.6 40.6L7.6 41.7L5.0 43.2L4.0 43.9L3.3 44.3L3.0 44.8L2.6 45.5L2.3 46.5L1.6 48.8L1.1 50.5L0.3 53.3L0.0 54.4L0.0 55.0L0.1 57.1L0.4 62.9L0.5 65.0L0.5 65.5L0.5 65.8L0.7 66.1L2.7 67.2L8.6 70.3L10.8 71.5L11.9 72.0L12.6 72.3L13.7 72.9L14.4 73.2L15.2 73.5L15.6 73.6L16.0 73.5L16.2 73.3L16.6 72.7L17.0 72.0L17.8 70.6L18.3 69.6L19.1 68.1L19.7 67.1L20.4 65.6L20.8 65.0L21.0 64.7L22.4 63.4L26.7 59.5L28.3 58.0L28.9 57.5L29.2 57.0L29.6 56.1L29.9 54.9L30.4 52.0L30.6 50.8L30.7 50.2L30.9 49.8L31.2 49.3L31.6 48.9L32.3 48.4L34.5 46.7L40.3 42.3L42.5 40.5L43.6 39.7L44.2 39.4L44.8 39.0L45.7 38.6L47.6 37.7L49.6 36.8L53.7 35.1L56.4 33.9L60.3 32.2L62.9 31.1L66.8 29.4L69.2 28.4L72.2 27.1L75.5 25.7L82.3 22.8L86.1 21.2L90.5 19.3Z"/></svg><figcaption>Baku</figcaption></figure><figure><svg viewBox="-2 -2 104 57.4" fill="none" stroke="currentColor" stroke-width="2.116" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M85.4 28.5L91.6 35.9L98.8 44.8L99.4 45.7L99.8 46.7L100.0 47.6L100.0 48.4L99.9 49.1L99.0 51.7L98.6 52.4L98.1 52.9L97.6 53.2L96.7 53.4L95.9 53.4L95.0 53.1L94.2 52.4L93.4 51.2L89.1 44.6L88.3 43.9L87.6 43.7L86.6 43.5L84.4 43.5L83.2 43.2L82.5 42.7L81.9 41.9L81.6 41.2L80.6 37.5L80.2 36.5L79.5 35.7L78.8 35.1L77.8 34.7L76.8 34.5L74.2 34.4L73.1 34.2L72.3 33.8L71.4 33.2L70.8 32.3L70.4 31.4L70.3 30.5L70.3 29.7L70.4 29.0L71.7 25.5L71.9 24.8L71.9 23.9L71.8 23.3L71.4 22.4L70.9 21.7L70.0 21.0L68.8 20.4L67.5 19.7L66.3 19.2L65.4 19.0L64.1 18.8L62.7 18.7L61.6 18.8L60.7 19.0L59.9 19.3L58.7 19.9L57.5 20.5L56.0 21.7L54.9 22.9L50.2 28.6L50.0 28.9L49.2 29.1L42.4 29.7L41.9 29.7L41.5 29.3L41.3 28.8L41.2 28.3L40.2 24.1L38.8 16.0L38.5 14.5L38.4 13.8L38.5 13.0L38.7 12.2L39.0 11.4L39.3 10.6L40.4 8.0L40.6 7.6L40.5 7.3L40.3 7.0L39.9 6.7L39.5 6.6L39.1 6.6L38.6 6.9L38.3 7.5L36.6 10.2L35.3 12.3L34.5 13.6L33.8 14.4L33.2 14.9L32.1 15.8L31.0 16.4L29.9 16.7L27.8 17.0L25.9 17.1L24.5 17.0L22.8 16.6L20.9 16.1L18.8 15.3L17.5 14.7L16.4 14.0L15.3 13.2L14.2 12.2L13.0 10.9L12.2 9.7L11.5 8.5L9.8 3.9L8.9 2.0L8.4 1.2L7.8 0.6L7.0 0.2L6.0 0.0L4.8 0.0L3.7 0.2L2.6 0.4L1.6 0.9L0.7 1.5L0.2 2.3L0.0 3.1L0.1 4.2L0.3 4.9L0.6 5.7L1.2 6.3L2.4 7.4L3.8 8.6L5.2 9.8L7.0 11.2L9.0 12.6L11.1 13.9L13.4 15.0L15.5 16.1L17.7 16.9L21.1 18.1L25.0 19.6L29.6 21.2L34.2 22.6L37.4 23.7L41.5 25.3L42.4 25.5L43.3 25.6L44.3 25.4L45.3 25.1L47.0 24.4L48.6 23.7L50.0 22.8L51.4 21.7L53.9 19.3L57.5 16.0L58.5 15.2L59.2 14.7L59.8 14.3L60.3 14.0L60.5 14.0L60.9 14.1L61.7 14.8L62.2 15.3L62.7 15.4L63.1 15.4L63.7 15.0L64.5 14.2L65.5 13.5L66.6 13.1L67.9 13.0L69.1 13.0L70.4 13.3L71.7 13.8L72.8 14.3L74.2 15.3L75.4 16.4L76.7 17.9L85.4 28.5Z"/></svg><figcaption>Suzuka</figcaption></figure></div>
-          <h3>F1</h3>
-          <p>I watch every race weekend. Baku and Suzuka are my two favorite tracks.</p>
-        </div>
-        <div class="tile t-vb">
-          <div class="pic"><svg viewBox="-.5 -.5 16 16" fill="none" stroke="currentColor" stroke-width="0.480" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path  d="M5.75.87L4.5 3c-.42.79-.1 1.13.01 1.22L6.3 5.4l-.5 3.65l-1.5 1l-2.25.8c-.4.2-.55.6-.4 1c.18.36.53.52.89.43l.51-.17c.36-.13.98-.35 1.95-.71l2-1.35l-1.3 3.85c-.2.3-.1.8.25 1s.85.1 1.05-.25l1.11-2.87c.14-.38.24-.65.24-.68l.6-4.75l1.2.4h2.15c.32 0 .6-.29.61-.61l-.01-.09c0-.35-.35-.65-.7-.6h-1.75L7.2 4.4l-1.45-1L6.9 1.5c.15-.3 0-.7-.3-.85a.71.71 0 0 0-.85.22m1.6 1.83c-.2.65.15 1.35.85 1.55c.65.2 1.35-.15 1.6-.8c.15-.65-.2-1.35-.85-1.55s-1.35.15-1.6.8M10.9.85c-.15.65.2 1.35.85 1.6c.65.2 1.4-.15 1.6-.8c.2-.7-.15-1.4-.85-1.6c-.65-.2-1.35.15-1.6.8"/></svg></div>
-          <h3>Volleyball</h3>
-          <p>I play middle blocker. Anytime volleyball comes up on campus, I'm there.</p>
-        </div>
-        <div class="tile t-map">
-          <div class="pic"><svg viewBox="1.5 2.5 21 21" fill="none" stroke="currentColor" stroke-width="0.630" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18.5L9 17l-6 3V7l6-3l6 3l6-3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0-4.242 0Q17.506 20.749 19 22q1.577-1.335 2.121-1.879"/><path d="M19 18v.01"/></svg></div>
-          <h3>Maps</h3>
-          <p>I walked my whole high school with a 360 camera and published it to Google Street View.</p>
-        </div>
-        <div class="tile t-food">
-          <div class="pic"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-width="0.630" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 12h16.5a.75.75 0 0 1 .75.85a9 7.5 0 0 1-18 0a.75.75 0 0 1 .75-.85"/><path d="M4.5 3L8 12"/><path d="M8 2.75L10.25 12"/><path d="M6.75 15.5q1.5 1.2 3 0c1.5-1.2 2-.8 3 0s2 .8 3 0s2 .8 3 0"/></svg></div>
-          <h3>Asian food</h3>
-          <p>Ramen, tofu, and street food, anywhere I travel.</p>
-        </div>
-        <div class="tile t-lang">
-          <div class="pic"><svg viewBox="14 10 186 92" fill="none" stroke="currentColor" stroke-width="2.760" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path style="--dur:.42s;--sd:0.00s" d="M31.01,33c0.88,0.88,2.75,1.82,5.25,1.75c8.62-0.25,20-2.12,29.5-4.25c1.51-0.34,4.62-0.88,6.62-0.5"/><path style="--dur:.42s;--sd:0.36s" d="M49.76,17.62c0.88,1,1.82,3.26,1.38,5.25c-3.75,16.75-6.25,38.13-5.13,53.63c0.41,5.7,1.88,10.88,3.38,13.62"/><path style="--dur:.42s;--sd:0.72s" d="M65.63,44.12c0.75,1.12,1.16,4.39,0.5,6.12c-4.62,12.26-11.24,23.76-25.37,35.76c-6.86,5.83-15.88,3.75-16.25-8.38c-0.34-10.87,13.38-23.12,32.38-26.74c12.42-2.37,27,1.38,30.5,12.75c4.05,13.18-3.76,26.37-20.88,30.49"/><path style="--dur:.42s;--sd:1.08s" transform="translate(100 0)" kvg:type="㇑" d="M19.89,36.87c1,1,1.74,2.25,2.01,3.65c1.13,5.71,2.58,13.06,4.17,22.97c0.27,1.68,0.55,4.43,0.83,6.26"/><path style="--dur:.42s;--sd:1.44s" transform="translate(100 0)" kvg:type="㇕b" d="M23.33,39.51C37.12,37.62,70.88,34,84,33.24c4.38-0.25,6,1.14,5.12,4.42c-1.53,5.7-5.61,20.18-6.12,22.09"/><path style="--dur:.42s;--sd:1.80s" transform="translate(100 0)" kvg:type="㇐b" d="M27.74,64.84C40.12,63.62,61.86,62.2,79,60.77c2.36-0.2,5.75-0.27,7.25-0.27"/><path style="--dur:.42s;--sd:2.16s" transform="translate(100 0)" kvg:type="㇑" d="M52.5,11.5c1.44,1.44,2.25,3.5,2.25,5.06c0,0.9,0.06,56.6-0.15,76.69c-0.03,3.3-0.07,5.6-0.1,6.5"/></svg></div>
-          <h3>Mandarin and Japanese</h3>
-          <p>Mandarin at home with my parents, and two years of Japanese with a tutor, helped along by a lot of anime.</p>
-        </div>
-        <div class="tile t-ai">
-          <div class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.720" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></svg></div>
-          <h3>Building with AI</h3>
-          <p>Side projects, research tools, and this website, mostly built in conversation with Claude.</p>
-        </div>
+      <div id="controls">
+        <button class="glass" id="light" aria-label="Switch to morning">
+          <svg><use href="#sun" /></svg>
+        </button>
+        <button class="glass" id="shower" aria-label="Rain" aria-pressed="false">
+          <svg><use href="#rain" /></svg>
+        </button>
+        <button class="glass" data-open="guide" aria-label="Room menu">
+          <svg><use href="#menu" /></svg>
+        </button>
       </div>
-    </div>
-  </section>
-</main>
-
-<footer><canvas class="aa aa-koi" aria-hidden="true"></canvas><canvas class="aa aa-orca" aria-hidden="true"></canvas><i class="edge" style="--prev:var(--c-outside);--tx:-880px" aria-hidden="true"></i><div class="wrap"><div class="fret" aria-hidden="true"></div>© 2026 Austin Liu<span class="note"><span class="dot"> · </span>tap the water to feed the koi</span></div></footer>
-<script src="flora.js" defer></script>
-<script src="ascii-animals.js" defer></script>
-
-<script>
-  document.querySelectorAll('[data-reel]').forEach(function(reel){
-    var track=reel.querySelector('.track'), figs=track.querySelectorAll('figure'),
-        prev=reel.querySelector('[data-prev]'), next=reel.querySelector('[data-next]');
-    function step(){ return figs.length>1 ? figs[1].offsetLeft-figs[0].offsetLeft : track.clientWidth; }
-    function update(){
-      var max=track.scrollWidth-track.clientWidth;
-      prev.disabled=track.scrollLeft<=2; next.disabled=track.scrollLeft>=max-2;
-      track.dataset.fade=(prev.disabled?'':'l')+(next.disabled?'':'r');
-    }
-    prev.addEventListener('click',function(){track.scrollBy({left:-step()})});
-    next.addEventListener('click',function(){track.scrollBy({left:step()})});
-    track.addEventListener('keydown',function(e){
-      if(e.key==='ArrowRight'){e.preventDefault();next.click()}
-      if(e.key==='ArrowLeft'){e.preventDefault();prev.click()}
-    });
-    track.addEventListener('scroll',function(){requestAnimationFrame(update)},{passive:true});
-    addEventListener('resize',update); update();
-  });
-
-  // hero elevation map
-  if(window.__topo) window.__topo.svg.then(function(t){
-    if(!t) return;
-    var src=new DOMParser().parseFromString(t,'image/svg+xml').documentElement, svg=document.querySelector('.topo');
-    if(!src||src.nodeName!=='svg') return;
-    svg.setAttribute('viewBox',src.getAttribute('viewBox'));
-    Array.prototype.forEach.call(src.childNodes,function(n){ svg.appendChild(document.importNode(n,true)); });
-    document.querySelector('.topo-cap').textContent=window.__topo.name;
-  });
-
-  // simple scroll motion
-  (function(){
-    if(!document.documentElement.classList.contains('motion')) return;
-
-    // hero contours drift a little slower than the page
-    var topo=document.querySelector('.topo'), hero=document.querySelector('.hero'), ticking=false;
-    addEventListener('scroll',function(){
-      if(ticking) return; ticking=true;
-      requestAnimationFrame(function(){
-        var y=Math.min(scrollY, hero.offsetHeight);
-        topo.style.transform='translateY('+(y*0.3).toFixed(1)+'px)';
-        ticking=false;
-      });
-    },{passive:true});
-
-    // interest icons draw themselves once when they come into view
-    var tiles=document.querySelectorAll('.tile');
-    tiles.forEach(function(t,i){
-      t.style.setProperty('--d',(i%3*0.12)+'s');
-      t.querySelectorAll('.pic svg>*').forEach(function(el){ el.setAttribute('pathLength','1'); });
-    });
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('drawn'); io.unobserve(e.target); } });
-    },{threshold:.45});
-    tiles.forEach(function(t){ io.observe(t); });
-  })();
-  // torn edges: line the strip's paper grain up with the sheet above it, so there's no seam
-  (function(){
-    function align(){
-      document.querySelectorAll('.edge').forEach(function(e){
-        var prev=e.parentElement.previousElementSibling;
-        if(prev&&prev.tagName==='MAIN'){ var secs=prev.querySelectorAll(':scope > section'); prev=secs[secs.length-1]; }
-        if(prev) e.style.setProperty('--bgy', -((prev.offsetHeight-3) % 512)+'px');
-      });
-    }
-    align(); addEventListener('load',align); addEventListener('resize',align);
-    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(align);
-  })();
-
-  // margin patterns: seigaiha waves, Chinese fret, asanoha, shippo. One per section, drawn row by row as you scroll.
-  (function(){
-    var NS='http://www.w3.org/2000/svg', f=function(n){return n.toFixed(1)};
-    var wave=(function(){            // one scale of seigaiha: three concentric arcs, clipped where the next rows overlap it
-      var R=44, cov=[[-R,R/2],[R,R/2],[0,R]], arcs=[];
-      [R,R*2/3,R/3].forEach(function(r){ var run=null;
-        for(var a=-200;a<=200;a+=2){ var t=a*Math.PI/180, x=r*Math.sin(t), y=-r*Math.cos(t);
-          var vis=a>-200&&a<200&&cov.every(function(c){return (x-c[0])*(x-c[0])+(y-c[1])*(y-c[1])>=R*R-1});
-          if(vis){ if(!run) run={r:r,a0:a,x0:x,y0:y}; run.a1=a; run.x1=x; run.y1=y; } else if(run){ arcs.push(run); run=null; } } });
-      return {h:R/2, row:function(j,w){ var d='', y=j*R/2+R;
-        for(var x=(j%2?R:0)-R;x-R<w;x+=2*R) arcs.forEach(function(a){ d+='M'+f(x+a.x0)+' '+f(y+a.y0)+'A'+a.r+' '+a.r+' 0 '+(a.a1-a.a0>180?1:0)+' 1 '+f(x+a.x1)+' '+f(y+a.y1); });
-        return d; }};
-    })();
-    var fret={h:56, row:function(j,w){ var T=56, k=T/42, p=[[3,3],[39,3],[39,39],[9,39],[9,9],[33,9],[33,33],[15,33],[15,15],[27,15],[27,27],[21,27],[21,21]], d='';
-      for(var i=0;i*T<w;i++){ var fl=(i+j)%2; p.forEach(function(q,n){ var x=q[0]*k, y=q[1]*k; d+=(n?'L':'M')+(i*T+(fl?T-x:x)).toFixed(1)+' '+(j*T+y).toFixed(1); }); }
-      return d; }};
-    var hemp=(function(){ var a=62, h=a*Math.sqrt(3)/2;
-      return {h:h, row:function(j,w){ var d='', y=j*h; function L(x1,y1,x2,y2){ d+='M'+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2); }
-        for(var x=(j%2?a/2:0)-a;x-a<w;x+=a){
-          L(x,y,x+a,y); L(x,y,x+a/2,y+h); L(x,y,x-a/2,y+h);
-          var cx=x+a/2, cy=y+h/3; L(cx,cy,x,y); L(cx,cy,x+a,y); L(cx,cy,x+a/2,y+h);
-          cx=x; cy=y+2*h/3; L(cx,cy,x,y); L(cx,cy,x-a/2,y+h); L(cx,cy,x+a/2,y+h); }
-        return d; }};
-    })();
-    var coin={h:46, row:function(j,w){ var D=46, R=D/Math.SQRT2, d='';
-      for(var x=0;x-R<w;x+=D) d+='M'+f(x-R)+' '+(j*D)+'a'+f(R)+' '+f(R)+' 0 1 0 '+f(2*R)+' 0a'+f(R)+' '+f(R)+' 0 1 0 '+f(-2*R)+' 0';
-      return d; }};
-    var plan=[['.s-work',wave,'rgba(47,74,99,.2)'],['.s-campus',fret,'rgba(122,74,46,.13)'],['.s-photos',hemp,'rgba(63,96,62,.24)'],['.s-outside',coin,'rgba(47,74,99,.2)']], pans=[];
-    plan.forEach(function(p){ var sec=document.querySelector(p[0]); if(!sec) return;
-      ['pl','pr'].forEach(function(side){ var el=document.createElement('i'); el.className='pat '+side; el.setAttribute('aria-hidden','true');
-        var svg=document.createElementNS(NS,'svg'); el.appendChild(svg); sec.insertBefore(el,sec.firstChild); pans.push({el:el,svg:svg,gen:p[1],col:p[2],w:-1,h:-1}); }); });
-    function build(){
-      pans.forEach(function(p){ var w=p.el.clientWidth, h=p.el.clientHeight; if(w===p.w&&h===p.h) return; p.w=w; p.h=h;
-        while(p.svg.firstChild) p.svg.removeChild(p.svg.firstChild); p.rows=[];
-        if(w<40||h<40) return; p.svg.setAttribute('width',w); p.svg.setAttribute('height',h);
-        for(var j=-2;(j-1)*p.gen.h<h;j++){ var e=document.createElementNS(NS,'path'); e.setAttribute('d',p.gen.row(j,w)); e.setAttribute('pathLength','1');
-          e.setAttribute('stroke',p.col); e.style.setProperty('--pd',((j*37%10+10)%10*.035).toFixed(2)+'s'); p.svg.appendChild(e); p.rows.push([j*p.gen.h,e]); } });
-      show();
-    }
-    function show(){ var vh=innerHeight;
-      pans.forEach(function(p){ if(!p.rows||!p.rows.length) return; var top=p.el.getBoundingClientRect().top; if(top>vh) return;
-        p.rows.forEach(function(r){ if(!r[2]&&top+r[0]<vh*.9){ r[2]=1; r[1].classList.add('on'); } }); });
-    }
-    var t,tick; function later(){ clearTimeout(t); t=setTimeout(build,120); }
-    addEventListener('scroll',function(){ if(!tick){ tick=1; requestAnimationFrame(function(){ tick=0; show(); }); } },{passive:true});
-    addEventListener('resize',later); addEventListener('load',build);
-    if('ResizeObserver' in window) new ResizeObserver(later).observe(document.querySelector('main'));
-    build();
-  })();
-
-  // ASCII animals: koi in the footer pond (tap the water to feed them), and one species living in each section's side margins
-  document.addEventListener('DOMContentLoaded',function(){
-    if(!window.AsciiAnimals) return;
-    var k=document.querySelector('.aa-koi');
-    var koiInst=null; try{ if(k) koiInst=AsciiAnimals.start(k,{animal:'koi',theme:'dark',tuning:{density:innerWidth<700?.7:.55,size:innerWidth<700?1.6:1.25,detail:2.4,direction:0,speed:1.2,grid:0}}); }catch(e){}
-    // margins only exist from 1180px up, so the section animals wait until the window is that wide
-    var SEC={butterflies:{bg:[242,232,211],n:14,t:{direction:20,size:.48,trail:.6}},
-             frogs:{bg:[227,234,224],n:3,t:{direction:0,size:.62}}, koi:{bg:[216,227,236],n:6,t:{direction:0,size:1.35,speed:1.1}}}, started=false;
-    function startSections(){
-      if(started||innerWidth<1180) return; started=true;
-      [].forEach.call(document.querySelectorAll('.aa-sec'),function(el){ var o=SEC[el.dataset.animal]; if(!o) return;
-        var t={detail:2.4,grid:0}; for(var key in o.t) t[key]=o.t[key];
-        try{ var inst=AsciiAnimals.start(el,{animal:el.dataset.animal,theme:'light',background:o.bg,count:o.n,tuning:t}); if(el.dataset.animal==='butterflies') playful(inst); if(window.Flora) Flora.bind(el,inst,el.dataset.animal); }catch(e){} });
-    }
-    // butterflies: each keeps to one side margin and wanders there, flapping in bursts and gliding, bobbing with each wingbeat,
-    // turning suddenly, and now and then two of them chase each other in a rising spiral
-    function playful(inst){
-      var fl=inst.flock, A=fl.animal, TAU=Math.PI*2;
-      function band(e,S){ var W=e.width,H=e.height,inner=W/2-490,x0=S.side<0?18:W/2+490,x1=S.side<0?inner:W-18; return {x0:x0,x1:Math.max(x0+40,x1),y0:310,y1:Math.max(360,H-50)}; }
-      fl.animal=Object.assign({},A,{update:function(b,e,dt){
-        dt=Math.min(dt,.05);
-        var S=b.__p, t=e.time;
-        if(!S){ S=b.__p={side:b.x<e.width/2?-1:1,ang:Math.random()*TAU,turn:0,pace:.7+Math.random()*.6,burst:0,next:t+Math.random()*3,mate:null,until:0,lead:false};
-          var B0=band(e,S); b.x=B0.x0+Math.random()*(B0.x1-B0.x0); b.y=B0.y0+Math.random()*(B0.y1-B0.y0); }
-        var Bd=band(e,S), cr=e.cruise(b)*S.pace;
-        // moods: a burst of quick flapping, a slow drift, or a sudden change of mind
-        if(t>S.next){ var r=Math.random();
-          if(r<.35){ S.burst=1; b.glideUntil=0; } else if(r<.6){ b.glideUntil=t+.6+Math.random()*1.2; S.burst=0; } else { S.turn+=(Math.random()<.5?-1:1)*(2+Math.random()*3); }
-          S.next=t+.6+Math.random()*2.2; }
-        S.burst=Math.max(0,S.burst-dt*.7);
-        // a chase: pick a neighbour on the same side; the leader zigzags, the follower circles in after it
-        if(!S.mate&&Math.random()<dt*.06){ var best=null,bd=170;
-          e.creatures.forEach(function(o){ if(o===b||!o.__p||o.__p.mate||o.__p.side!==S.side) return; var d=Math.hypot(o.x-b.x,o.y-b.y); if(d<bd){ bd=d; best=o; } });
-          if(best){ var u=t+2.5+Math.random()*3; S.mate=best; S.until=u; S.lead=true; best.__p.mate=b; best.__p.until=u; best.__p.lead=false; } }
-        if(S.mate&&(t>S.until||S.mate.gone||!S.mate.__p||S.mate.__p.mate!==b)){ S.mate=null; }
-        // wandering heading: a smooth random walk with sharper flicks
-        S.turn+=(Math.random()-.5)*dt*9; S.turn*=Math.exp(-dt*1.6); S.ang+=S.turn*dt*2.4;
-        var want=S.ang, speed=cr*(.75+.9*S.burst);
-        if(S.mate){
-          if(S.lead){ S.ang+=Math.sin(t*5+b.id)*dt*3; want=S.ang; speed=cr*1.5; }
-          else { var m=S.mate, ox=Math.cos(t*4+b.id)*22, oy=Math.sin(t*4+b.id)*16; want=Math.atan2(m.y+oy-b.y,m.x+ox-b.x); speed=cr*1.8; }
-          b.glideUntil=0; }
-        // stay in the margin: lean back toward the middle of the band when near its edge
-        var cx=(Bd.x0+Bd.x1)/2, cy=(Bd.y0+Bd.y1)/2, ex=Math.max(0,Bd.x0+30-b.x,b.x-(Bd.x1-30)), ey=Math.max(0,Bd.y0+30-b.y,b.y-(Bd.y1-30));
-        if(ex>0||ey>0){ var home=Math.atan2(cy-b.y,cx-b.x), k=Math.min(1,(ex+ey)/60); var d=Math.atan2(Math.sin(home-want),Math.cos(home-want)); want+=d*k; if(!S.mate) S.ang+=d*k*dt*3; }
-        // startled by a click: keep the library's push for a moment
-        if(t<b.startledUntil){ S.ang=Math.atan2(b.vy,b.vx); }
-        else { var tx=Math.cos(want)*speed, ty=Math.sin(want)*speed;
-          b.vx+=(tx-b.vx)*Math.min(1,dt*(S.mate?6:3)); b.vy+=(ty-b.vy)*Math.min(1,dt*(S.mate?6:3)); }
-        b.vx*=Math.exp(-dt*.4); b.vy*=Math.exp(-dt*.4);
-        // flapping: each downstroke lifts a little, so the path bobs; gliding wings stay open and the butterfly sinks slightly
-        b.glide+=((t<b.glideUntil?1:0)-b.glide)*Math.min(1,dt*6);
-        var rate=2.4*(.8+.8*S.burst+(S.mate?.5:0))*(1-.9*b.glide);
-        b.phase+=dt*TAU*rate;
-        var down=Math.max(0,-Math.sin(b.phase))*(1-b.glide);
-        b.x+=b.vx*dt; b.y+=b.vy*dt-down*cr*.9*dt+b.glide*cr*.25*dt;
-        b.x=Math.min(Math.max(b.x,Bd.x0-20),Bd.x1+20); b.y=Math.min(Math.max(b.y,Bd.y0-30),Bd.y1+20);
-        var sp=Math.hypot(b.vx,b.vy); if(sp>8){ var h=Math.atan2(b.vy,b.vx), dh=Math.atan2(Math.sin(h-b.heading),Math.cos(h-b.heading)); b.heading+=Math.max(-dt*6,Math.min(dt*6,dh)); }
-        var o2=Math.pow(.5+.5*Math.cos(b.phase),.8); b.open=.1+.9*(o2*(1-b.glide)+.96*b.glide);
-      }});
-    }
-    startSections(); addEventListener('resize',startSections);
-    orca(document.querySelector('.aa-orca'),koiInst);
-  });
-
-  // a giant orca, seen from above like the koi and drawn in the same character style. She comes in from the right now and then,
-  // plays her way across the pond (chasing koi, swimming loops, barrel rolls, spouting, splashing the footer) and leaves on the left
-  function orca(cv,koi){
-    if(!cv||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var ctx=cv.getContext('2d'), off=document.createElement('canvas'), oc=off.getContext('2d',{willReadFrequently:true});
-    var foot=cv.parentElement, wrap=foot.querySelector('.wrap'), fret=foot.querySelector('.fret');
-    var W=0,H=0,dpr=1,cw=5,ch=7,L=220,S=0,top0=50,bot0=168;
-    var o={x:0,y:0,a:Math.PI,v:0,turn:0,roll:0,rollV:0,beat:0,mode:'away',until:0,next:0,mood:'swim',moodUntil:0,target:null,born:0,spout:0,splashAt:0},
-        hist=[], drops=[], wake=[], rings=[], vis=true, raf=0, last=0;
-    function size(){ var r=cv.getBoundingClientRect(); W=r.width; H=r.height; dpr=Math.min(2,devicePixelRatio||1);
-      cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
-      cw=Math.max(5,Math.min(24,Math.round(W/124/2.4))); ch=Math.round(cw*1.45);
-      var small=W<700; top0=small?46:50; bot0=small?148:168;
-      L=small?Math.max(150,W*.45):Math.min(290,Math.max(220,W*.17)); S=Math.ceil(L*1.5); off.width=off.height=S; }
-    function rnd(a,b){ return a+Math.random()*(b-a); }
-    function wrapA(a){ return Math.atan2(Math.sin(a),Math.cos(a)); }
-    // the body follows the path the head has taken, so she bends through every turn
-    function along(d){ var acc=0, p=hist[0]; for(var i=1;i<hist.length;i++){ var q=hist[i], s=Math.hypot(q.x-p.x,q.y-p.y); if(acc+s>=d){ var k=(d-acc)/(s||1); return {x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k}; } acc+=s; p=q; }
-      var back=hist.length>1?Math.atan2(hist[hist.length-1].y-hist[hist.length-2].y,hist[hist.length-1].x-hist[hist.length-2].x):o.a+Math.PI; return {x:p.x+Math.cos(back)*(d-acc),y:p.y+Math.sin(back)*(d-acc)}; }
-    function halfW(u){ return L*(u<.12?.115*Math.sqrt(u/.12):u<.42?.115+.01*Math.sin((u-.12)/.3*Math.PI):u<.86?.125-(u-.42)/.44*.1:.025); }
-    function draw(t){
-      var c=oc, cx=S/2, cy=S/2, N=26, Ls=[], Rs=[], sp=[], wid=.58+.42*Math.abs(Math.cos(o.roll)), belly=Math.cos(o.roll)<0;
-      for(var i=0;i<=N;i++){ var u=i/N, p=along(u*L), q=along(Math.min(L,u*L+3)), ang=Math.atan2(p.y-q.y,p.x-q.x), w=halfW(u)*wid, nx=-Math.sin(ang), ny=Math.cos(ang);
-        sp.push({x:p.x-o.x+cx,y:p.y-o.y+cy,ang:ang,nx:nx,ny:ny}); Ls.push([p.x-o.x+cx+nx*w,p.y-o.y+cy+ny*w]); Rs.push([p.x-o.x+cx-nx*w,p.y-o.y+cy-ny*w]); }
-      c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,S,S);
-      function poly(A,B,col){ c.fillStyle=col; c.beginPath(); c.moveTo(A[0][0],A[0][1]); A.forEach(function(p){ c.lineTo(p[0],p[1]); }); for(var j=B.length-1;j>=0;j--) c.lineTo(B[j][0],B[j][1]); c.closePath(); c.fill(); }
-      function blob(s,dx,dy,rx,ry,rot,col){ c.save(); c.translate(s.x+s.nx*dx-Math.cos(s.ang)*dy,s.y+s.ny*dx-Math.sin(s.ang)*dy); c.rotate(s.ang+rot); c.fillStyle=col; c.beginPath(); c.ellipse(0,0,rx,ry,0,0,7); c.fill(); c.restore(); }
-      var beat=Math.sin(o.beat), fl=sp[N-1], fs=L*.17*(.8+.2*beat)*wid;
-      // flukes: a wide swept crescent at the tail, flexing with each beat
-      c.save(); c.translate(fl.x,fl.y); c.rotate(fl.ang); c.fillStyle='#000'; c.beginPath(); c.moveTo(L*.02,0);
-      c.quadraticCurveTo(-L*.04,fs*.7,-L*.11,fs); c.quadraticCurveTo(-L*.07,fs*.35,-L*.1,0); c.quadraticCurveTo(-L*.07,-fs*.35,-L*.11,-fs); c.quadraticCurveTo(-L*.04,-fs*.7,L*.02,0); c.fill(); c.restore();
-      // pectoral flippers, paddling a little
-      var pf=sp[Math.round(N*.27)], fa=.5+.25*Math.sin(o.beat*.5);
-      [1,-1].forEach(function(sd){ c.save(); c.translate(pf.x+pf.nx*sd*halfW(.27)*wid*.8,pf.y+pf.ny*sd*halfW(.27)*wid*.8); c.rotate(pf.ang+Math.PI+sd*(Math.PI/2-fa)); c.fillStyle='#000'; c.beginPath(); c.ellipse(L*.08*wid,0,L*.085*wid,L*.032,0,0,7); c.fill(); c.restore(); });
-      poly(Ls,Rs,'#000');
-      if(belly){ var Li=[],Ri=[]; for(var k=1;k<N*.75;k++){ var s2=sp[k], w2=halfW(k/N)*wid*.62; Li.push([s2.x+s2.nx*w2,s2.y+s2.ny*w2]); Ri.push([s2.x-s2.nx*w2,s2.y-s2.ny*w2]); } poly(Li,Ri,'#fff'); }
-      else {
-        var ey=sp[Math.round(N*.17)]; [1,-1].forEach(function(sd){ blob(ey,sd*halfW(.17)*wid*.72,0,L*.055,L*.02,0,'#fff'); });   // eye patches at the sides of the head
-        blob(sp[Math.round(N*.5)],0,0,L*.075,halfW(.5)*wid*.55,0,'#888');                                                       // grey saddle behind the fin
-        var df=sp[Math.round(N*.42)]; c.save(); c.translate(df.x,df.y); c.rotate(df.ang); c.fillStyle='#333'; c.beginPath(); c.ellipse(0,0,L*.06,L*.012,0,0,7); c.fill(); c.restore();  // the dorsal fin, edge-on from above
-      }
-      return c.getImageData(0,0,S,S);
-    }
-    function hash(a,b){ var h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263); h=Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296; }
-    function cell(x,y,chr,col){ ctx.fillStyle=col; ctx.fillText(chr,Math.floor(x/cw)*cw+cw/2,Math.floor(y/ch)*ch+ch/2+1); }
-    function spout(){ var p=along(L*.2); for(var n=0;n<46;n++){ var a=rnd(0,6.283), v=rnd(25,95); drops.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,life:rnd(.7,1.5),d:n*.008}); } rings.push({x:p.x,y:p.y,r:4,life:1.2}); }
-    function splashFooter(x){ [wrap].forEach(function(el){ if(!el) return; el.classList.remove('bonk'); void el.offsetWidth; el.classList.add('bonk'); });
-      for(var n=0;n<24;n++) drops.push({x:x+rnd(-20,20),y:bot0-6,vx:rnd(-50,50),vy:rnd(10,70),life:rnd(.5,1),d:0}); }
-    function koiNear(r){ if(!koi||!koi.flock) return null; var best=null,bd=r; koi.flock.creatures.forEach(function(f){ var d=Math.hypot(f.x-o.x,f.y-o.y); if(d<bd&&f.y>top0&&f.y<bot0){ bd=d; best=f; } }); return best; }
-    function scare(){ if(!koi||!koi.flock) return; var F=koi.flock; F.creatures.forEach(function(f){ var dx=f.x-o.x, dy=f.y-o.y, d=Math.hypot(dx,dy); if(d>0&&d<L*.7){ var k=(1-d/(L*.7))*340; f.vx+=dx/d*k*.05; f.vy+=dy/d*k*.05; f.startledUntil=F.time+.7; } }); }
-    // tapping the water feeds the koi; she comes over to see if she can get there first
-    foot.addEventListener('pointerdown',function(e){ if(o.mode!=='in') return; var r=cv.getBoundingClientRect(), y=e.clientY-r.top; if(y<top0-20||y>bot0+20) return; o.target={x:e.clientX-r.left,y:y}; o.mood='dash'; o.moodUntil=last+2.2; });
-    function pickMood(t){ var r=Math.random(), k=koiNear(320);
-      if(k&&r<.32){ o.mood='chase'; o.target=k; o.moodUntil=t+rnd(2,3.5); }
-      else if(r<.5){ o.mood='loop'; o.turnDir=Math.random()<.5?-1:1; o.moodUntil=t+rnd(2.2,3.2); }
-      else if(r<.66){ o.mood='roll'; o.rollV=(Math.random()<.5?-1:1)*7.5; o.moodUntil=t+.85; }
-      else if(r<.8){ o.mood='swim'; o.spout=t+.3; o.moodUntil=t+rnd(1.5,2.5); }
-      else { o.mood='swim'; o.moodUntil=t+rnd(1.5,3); } }
-    function frame(ts){
-      raf=0; var t=ts/1000, dt=Math.min(.05,last?t-last:0); last=t; if(!vis) return;
-      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-      ctx.font='600 '+Math.round(ch*.74)+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      if(o.mode==='away'&&t>o.until){ o.mode='in'; o.x=W+L*.6; o.y=rnd(top0+30,bot0-25); o.a=Math.PI+rnd(-.15,.15); o.v=0; hist=[]; for(var i=0;i<60;i++) hist.push({x:o.x+i*6,y:o.y}); o.born=t; o.mood='swim'; o.moodUntil=t+2; o.roll=0; o.spout=t+rnd(3,6); }
-      if(o.mode==='in'){
-        if(t>o.moodUntil){ if(o.mood==='roll') o.roll=Math.round(o.roll/Math.PI/2)*Math.PI*2; pickMood(t); }
-        var cruise=Math.max(55,W/26), want=Math.PI, speed=cruise;
-        var mid=(top0+bot0)/2, age=t-o.born, stay=W<700?14:22;
-        if(o.mood==='chase'&&o.target&&!o.target.gone){ want=Math.atan2(o.target.y-o.y,o.target.x-o.x); speed=cruise*1.6; if(Math.hypot(o.target.x-o.x,o.target.y-o.y)<L*.3){ o.mood='roll'; o.rollV=7.5; o.moodUntil=t+.85; } }
-        else if(o.mood==='dash'&&o.target){ want=Math.atan2(o.target.y-o.y,o.target.x-o.x); speed=cruise*2.2; if(Math.hypot(o.target.x-o.x,o.target.y-o.y)<20){ o.mood='roll'; o.rollV=7.5; o.moodUntil=t+.85; o.spout=t+.2; } }
-        else if(o.mood==='loop'){ want=o.a+o.turnDir*2.2; speed=cruise*1.1; }
-        else { want=Math.PI+Math.sin(t*.7+o.born)*.55; if(age<stay&&o.x<W*.2) want=0+Math.sin(t*.7)*.4; }
-        // stay inside the pond's water band, gently
-        if(o.y<top0+12) want=wrapA(want+wrapA(Math.PI/2-want)*Math.min(1,(top0+12-o.y)/25));
-        if(o.y>bot0-10) want=wrapA(want+wrapA(-Math.PI/2-want)*Math.min(1,(o.y-bot0+10)/25));
-        var turnRate=o.mood==='loop'?2.6:o.mood==='dash'||o.mood==='chase'?2.4:1.4;
-        o.a+=Math.max(-turnRate*dt,Math.min(turnRate*dt,wrapA(want-o.a)));
-        o.v+=(speed-o.v)*Math.min(1,dt*1.5);
-        o.x+=Math.cos(o.a)*o.v*dt; o.y+=Math.sin(o.a)*o.v*dt;
-        o.beat+=dt*(2.2+o.v/cruise*1.6);
-        if(o.mood==='roll') o.roll+=o.rollV*dt;
-        var h0=hist[0]; if(!h0||Math.hypot(o.x-h0.x,o.y-h0.y)>2){ hist.unshift({x:o.x,y:o.y}); if(hist.length>200) hist.pop(); }
-        if(t>o.spout&&o.spout>0){ spout(); o.spout=t+rnd(7,12); }
-        scare();
-        var tail=along(L*.95);
-        if(Math.random()<dt*16) wake.push({x:tail.x+rnd(-6,6),y:tail.y+rnd(-6,6),life:1.2});
-        // when she brushes the bottom of the pond over the footer text, she flicks her tail and splashes it
-        if(wrap&&o.y>bot0-22&&t>o.splashAt){ var wr=wrap.getBoundingClientRect(), fr=cv.getBoundingClientRect(), wx=o.x+fr.left; if(wx>wr.left-20&&wx<wr.right+20){ splashFooter(o.x); o.splashAt=t+6; o.rollV=7.5; o.mood='roll'; o.moodUntil=t+.85; } }
-        // draw her, cell by cell
-        var img=draw(t), d=img.data, ox=o.x-S/2, oy=o.y-S/2;
-        var c0=Math.max(0,Math.floor(ox/cw)), c1=Math.min(Math.ceil(W/cw),Math.ceil((ox+S)/cw)), r0=Math.max(0,Math.floor(oy/ch)), r1=Math.min(Math.ceil(H/ch),Math.ceil((oy+S)/ch));
-        for(var rr=r0;rr<r1;rr++) for(var cc=c0;cc<c1;cc++){
-          var px=Math.round(cc*cw+cw/2-ox), py=Math.round(rr*ch+ch/2-oy); if(px<0||py<0||px>=S||py>=S) continue;
-          var ii=(py*S+px)*4, al=d[ii+3]; if(al<40) continue;
-          var v=d[ii], hs=hash(cc,rr+((t*3)|0)%2), X=cc*cw, Y=rr*ch;
-          if(al<170){ ctx.fillStyle='rgba(170,184,198,.9)'; ctx.fillText(hs<.5?'.':':',X+cw/2,Y+ch/2+1); continue; }
-          if(v<30){ ctx.fillStyle='#07080a'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#8d9aa8'; ctx.fillText('#%@'[(hs*3)|0],X+cw/2,Y+ch/2+1); }
-          else if(v<80){ ctx.fillStyle='#1c2026'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#8a96a3'; ctx.fillText('=',X+cw/2,Y+ch/2+1); }
-          else if(v>200){ ctx.fillStyle='#e8ecea'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#aab4bb'; ctx.fillText(':.'[(hs*2)|0],X+cw/2,Y+ch/2+1); }
-          else { ctx.fillStyle='#727a82'; ctx.fillRect(X+1,Y+1,cw-1,ch-1); ctx.fillStyle='#a3abb3'; ctx.fillText('+=' [(hs*2)|0],X+cw/2,Y+ch/2+1); }
-        }
-        if(o.x<-L*1.3&&age>stay){ o.mode='away'; o.until=t+rnd(14,28); }
-        if(o.x>W+L*2||o.x<-L*3) { o.mode='away'; o.until=t+rnd(14,28); }
-      }
-      wake=wake.filter(function(w){ w.life-=dt; return w.life>0; });
-      wake.forEach(function(w){ cell(w.x,w.y,w.life>.7?'~':'-','rgba(150,190,220,'+(w.life/1.2*.6).toFixed(2)+')'); });
-      rings=rings.filter(function(g){ g.life-=dt; g.r+=dt*70; return g.life>0; });
-      rings.forEach(function(g){ var n=Math.max(10,Math.round(g.r*.6)); for(var k=0;k<n;k++){ var a=k/n*6.283; cell(g.x+Math.cos(a)*g.r,g.y+Math.sin(a)*g.r*.7,'o','rgba(176,214,244,'+(g.life/1.2*.7).toFixed(2)+')'); } });
-      drops=drops.filter(function(q){ if(q.d>0){ q.d-=dt; return true; } q.life-=dt; q.vx*=Math.exp(-dt*1.5); q.vy*=Math.exp(-dt*1.5); q.x+=q.vx*dt; q.y+=q.vy*dt; return q.life>0; });
-      drops.forEach(function(q){ if(q.d>0) return; var a2=Math.min(1,q.life/.5); cell(q.x,q.y,q.life>1?'*':q.life>.5?':':'.','rgba(236,246,255,'+a2.toFixed(2)+')'); });
-      raf=requestAnimationFrame(frame);
-    }
-    size(); o.until=performance.now()/1000+4; addEventListener('resize',size);
-    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis=es[0].isIntersecting; if(vis&&!raf){ last=0; raf=requestAnimationFrame(frame); } }).observe(cv);
-    raf=requestAnimationFrame(frame);
-  }
-  document.addEventListener('DOMContentLoaded',function(){
-  });
-</script>
-</body>
+      <div class="swipe" aria-hidden="true">← swipe to explore →</div>
+    </main>
+    <dialog aria-labelledby="panelTitle">
+      <div class="panel">
+        <div class="bar">
+          <h2 id="panelTitle"></h2>
+          <button id="closePanel" aria-label="Close">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+        <section id="guide" data-heading="Around the room">
+          <div class="guide-links">
+            <button data-open="work">Résumé</button
+            ><button data-open="projects">Projects &amp; writing</button
+            ><button data-open="photos">Iceland photos</button>
+          </div>
+          <p>
+            Explore the room by tapping the objects that sparkle. Try the lamp, the cat, or the bowl of
+            ramen.
+          </p>
+          <div class="extras">
+            <button data-open="race">Lights out</button><button data-open="rally">Keep it up</button
+            ><button id="motion" aria-pressed="false">Reduce motion</button>
+          </div>
+          <a href="mailto:austin@austinpliu.com">austin@austinpliu.com</a>
+        </section>
+        <section id="work" data-heading="Résumé">
+          <div class="person">
+            <img src="headshot.jpg" alt="Austin Liu" />
+            <div>
+              <h3>Austin Liu</h3>
+              <a href="mailto:austin@austinpliu.com">austin@austinpliu.com</a> ·
+              <a href="https://linkedin.com/in/austinpliu">LinkedIn</a>
+            </div>
+          </div>
+          <p>
+            I'm a junior at Vanderbilt studying economics and political science, with a minor in data
+            science. I research how DeFi holds up under stress, how people keep digital assets safe, and how
+            U.S. policy shapes both.
+          </p>
+          <button id="print">Print / Save PDF</button>
+          <h3>Work</h3>
+          <ul class="rows">
+            <li>
+              <div class="top"><span class="org">Coinbase</span><span class="when">Summer 2027</span></div>
+              <div class="role">Incoming intern, Sales, Trading &amp; Prime</div>
+              <p class="what">
+                Earned the offer by placing in the top 20 of the Institutional Client Strategy Challenge.
+              </p>
+            </li>
+            <li>
+              <div class="top">
+                <span class="org">Mangrove AI</span><span class="when">2026 – now</span>
+              </div>
+              <div class="role">Research and product analyst</div>
+              <p class="what">
+                I write four to six research pieces a month, built the company's Discord community from an
+                empty server, and wrote a Python tool that found 26 issues in the trading API.
+              </p>
+            </li>
+            <li>
+              <div class="top">
+                <span class="org">Cipher Chain Capital</span><span class="when">2026 – now</span>
+              </div>
+              <div class="role">Research writer</div>
+              <p class="what">
+                Long-form research on self-custody, how DeFi exploits spread from one protocol to the next,
+                and what the CLARITY Act means for custody.
+              </p>
+            </li>
+            <li>
+              <div class="top">
+                <span class="org">GEODIS Logistics</span><span class="when">Summer 2025</span>
+              </div>
+              <div class="role">Operations intern</div>
+              <p class="what">
+                Found two bottlenecks across three warehouse shifts, saving $34,000 a year in labor.
+              </p>
+            </li>
+          </ul>
+          <h3>On campus</h3>
+          <ul class="rows">
+            <li>
+              <div class="top">
+                <span class="org">Vanderbilt Blockchain</span><span class="when">2024 – now</span>
+              </div>
+              <div class="role">Head of marketing</div>
+              <p class="what">
+                Brought in Coinbase, Gemini, Jupiter, and Bitcoin Park for career events, and write a weekly
+                policy newsletter for 450+ students and alumni.
+              </p>
+            </li>
+            <li>
+              <div class="top"><span class="org">AnchorDAO</span><span class="when">2024 – now</span></div>
+              <div class="role">Research analyst, Vanderbilt chapter</div>
+              <p class="what">
+                Our student fund finished first of 17 university chapters in 2025–26, up about 52% measured
+                in ETH.
+              </p>
+            </li>
+            <li>
+              <div class="top">
+                <span class="org">Stand With Crypto Alliance</span><span class="when">2025 – now</span>
+              </div>
+              <div class="role">College representative</div>
+              <p class="what">
+                Vanderbilt's link to the national network. Ran four policy events for 160+ students.
+              </p>
+            </li>
+          </ul>
+          <button class="link" data-open="projects">Projects &amp; writing →</button>
+        </section>
+        <section id="projects" data-heading="Projects &amp; writing">
+          <ul class="rows">
+            <li>
+              <div class="top">
+                <span class="org"><a href="https://atlaswatch.austinpliu.com/">AtlasWatch</a></span
+                ><span class="when">2026</span>
+              </div>
+              <div class="role">Live global survey map</div>
+              <p class="what">
+                A live world map that tracks maritime security, natural hazards, and activity in space in
+                one place, with shipping chokepoints marked and a running ticker of oil prices and seismic
+                readings.
+              </p>
+            </li>
+            <li>
+              <div class="top">
+                <span class="org"
+                  ><a href="https://austinpliu.com/defidashboard/">DeFi Research Dashboard</a></span
+                ><span class="when">2026</span>
+              </div>
+              <div class="role">Research tool for DeFi protocols and tokens</div>
+              <p class="what">
+                Tracks TVL, fees, revenue, stablecoins, governance votes and upcoming catalysts for the
+                protocols I follow, refreshed every six hours from free public sources, with every number
+                linked to where it came from.
+              </p>
+            </li>
+            <li>
+              <div class="top">
+                <span class="org"><a href="https://medium.com/@austinpliu">Medium</a></span
+                ><span class="when">2025 – now</span>
+              </div>
+              <div class="role">Independent writing, published through Coinmonks</div>
+              <p class="what">
+                20+ articles on tokenized real-world assets, custody design, oracles, privacy protocols,
+                prediction markets, and Bitcoin's drawdown cycles.
+              </p>
+            </li>
+          </ul>
+          <button class="link" data-open="work">← Résumé</button>
+        </section>
+        <section id="photos" data-heading="Iceland">
+          <p>
+            Fall break with Geological Filmmaking, a Vanderbilt course on filming Iceland’s landscape and
+            the geology that shaped it.
+          </p>
+          <div id="film">
+            <img data-src="photos/gorge-inside.jpg" alt="Looking up inside Rauðfeldsgjá" />
+            <img data-src="photos/waterfall-top.jpg" alt="At the top of Skógafoss" />
+            <img data-src="photos/gorge-entrance.jpg" alt="The mouth of Rauðfeldsgjá in the fog" />
+            <img data-src="photos/lava-field.jpg" alt="Suited up on a fresh lava field at Reykjanes" />
+            <img data-src="photos/red-crater.jpg" alt="Oxidized red basalt at Stampar" />
+            <img data-src="photos/lowlands.jpg" alt="Standing on top of the Gerðuberg cliffs" />
+            <img data-src="photos/sea-cliffs.jpg" alt="Sea cliffs on the Arnarstapi coastal path" />
+            <img
+              data-src="photos/basalt-mountain.jpg"
+              alt="Layers of old lava flows stacked into a mountain"
+            />
+            <img data-src="photos/glacier-coast.jpg" alt="Snæfellsjökull across the bay" />
+            <img data-src="photos/glacier-lagoon.jpg" alt="At the foot of Sólheimajökull" />
+            <img data-src="photos/class-glacier.jpg" alt="The class at Sólheimajökull" />
+            <img data-src="photos/pho.jpg" alt="Pho with the class in Reykjavík" />
+            <img data-src="photos/blue-water.jpg" alt="Milky blue water through mossy lava" />
+            <img data-src="photos/moonrise.jpg" alt="Moonrise over the sea" />
+            <img data-src="photos/church.jpg" alt="Hvalsneskirkja in the fog" />
+            <img data-src="photos/gorge-group.jpg" alt="Inside Rauðfeldsgjá with friends" />
+          </div>
+          <div id="paging">
+            <button id="back" aria-label="Previous photo">
+              <svg><use href="#arrow" /></svg></button
+            ><span aria-live="polite"></span
+            ><button id="forward" aria-label="Next photo">
+              <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </section>
+        <section id="atlas" data-heading="AtlasWatch">
+          <p>My live world map brings shipping routes, earthquakes, and events in space into one view.</p>
+          <a class="link" href="https://atlaswatch.austinpliu.com/">Open AtlasWatch ↗</a>
+        </section>
+        <section id="race" data-heading="Lights out">
+          <p>Wait for all five red lights to go out, then tap the button as fast as you can.</p>
+          <div id="circuits">
+            <!-- Baku and Suzuka outlines from bacinger/f1-circuits (MIT), retained from the original site. -->
+            <figure>
+              <svg
+                viewBox="-2 -2 104.0 77.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.116"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M93.5 18.1L97.9 16.2L99.4 15.5L99.6 15.3L99.8 15.2L99.9 14.9L100.0 14.7L100.0 14.5L100.0 14.2L99.9 13.9L99.5 12.9L98.3 10.4L97.5 8.7L96.3 5.9L95.5 4.1L94.2 1.2L93.7 0.2L93.5 0.1L93.4 0.0L93.1 0.0L91.6 0.5L87.4 2.2L84.3 3.5L79.2 5.4L75.1 7.2L68.1 10.3L63.8 12.3L57.7 15.1L55.5 16.1L55.0 16.4L54.8 16.7L54.7 17.3L55.4 19.4L57.7 24.8L58.4 26.8L58.4 27.2L57.9 27.5L56.3 28.2L54.8 28.9L51.8 30.2L50.1 31.0L48.0 32.3L46.9 32.9L45.8 33.7L45.2 34.1L44.7 34.7L44.5 35.2L44.5 35.8L44.7 36.3L45.0 37.1L45.0 37.5L44.9 37.8L44.8 38.1L44.4 38.5L42.9 39.6L39.0 42.6L36.7 44.3L34.0 46.4L32.7 47.4L31.5 48.3L31.0 48.7L30.6 49.0L30.3 49.1L30.0 49.1L29.8 49.0L29.5 48.6L28.9 47.1L27.4 42.7L26.8 41.1L26.5 40.4L26.4 40.1L26.1 40.0L25.9 40.0L25.5 40.2L25.2 40.1L24.7 39.8L24.5 39.7L24.1 39.5L23.7 39.4L22.9 39.5L22.5 39.5L22.1 39.4L21.9 39.3L21.7 39.2L21.6 39.0L21.4 38.5L21.3 38.1L21.0 37.2L20.8 36.8L20.6 36.4L20.3 36.3L19.9 36.3L19.2 36.5L17.4 37.1L16.3 37.6L14.8 38.2L13.1 39.0L9.6 40.6L7.6 41.7L5.0 43.2L4.0 43.9L3.3 44.3L3.0 44.8L2.6 45.5L2.3 46.5L1.6 48.8L1.1 50.5L0.3 53.3L0.0 54.4L0.0 55.0L0.1 57.1L0.4 62.9L0.5 65.0L0.5 65.5L0.5 65.8L0.7 66.1L2.7 67.2L8.6 70.3L10.8 71.5L11.9 72.0L12.6 72.3L13.7 72.9L14.4 73.2L15.2 73.5L15.6 73.6L16.0 73.5L16.2 73.3L16.6 72.7L17.0 72.0L17.8 70.6L18.3 69.6L19.1 68.1L19.7 67.1L20.4 65.6L20.8 65.0L21.0 64.7L22.4 63.4L26.7 59.5L28.3 58.0L28.9 57.5L29.2 57.0L29.6 56.1L29.9 54.9L30.4 52.0L30.6 50.8L30.7 50.2L30.9 49.8L31.2 49.3L31.6 48.9L32.3 48.4L34.5 46.7L40.3 42.3L42.5 40.5L43.6 39.7L44.2 39.4L44.8 39.0L45.7 38.6L47.6 37.7L49.6 36.8L53.7 35.1L56.4 33.9L60.3 32.2L62.9 31.1L66.8 29.4L69.2 28.4L72.2 27.1L75.5 25.7L82.3 22.8L86.1 21.2L90.5 19.3Z"
+                />
+              </svg>
+              <figcaption>Baku</figcaption>
+            </figure>
+            <figure>
+              <svg
+                viewBox="-2 -2 104 57.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.116"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M85.4 28.5L91.6 35.9L98.8 44.8L99.4 45.7L99.8 46.7L100.0 47.6L100.0 48.4L99.9 49.1L99.0 51.7L98.6 52.4L98.1 52.9L97.6 53.2L96.7 53.4L95.9 53.4L95.0 53.1L94.2 52.4L93.4 51.2L89.1 44.6L88.3 43.9L87.6 43.7L86.6 43.5L84.4 43.5L83.2 43.2L82.5 42.7L81.9 41.9L81.6 41.2L80.6 37.5L80.2 36.5L79.5 35.7L78.8 35.1L77.8 34.7L76.8 34.5L74.2 34.4L73.1 34.2L72.3 33.8L71.4 33.2L70.8 32.3L70.4 31.4L70.3 30.5L70.3 29.7L70.4 29.0L71.7 25.5L71.9 24.8L71.9 23.9L71.8 23.3L71.4 22.4L70.9 21.7L70.0 21.0L68.8 20.4L67.5 19.7L66.3 19.2L65.4 19.0L64.1 18.8L62.7 18.7L61.6 18.8L60.7 19.0L59.9 19.3L58.7 19.9L57.5 20.5L56.0 21.7L54.9 22.9L50.2 28.6L50.0 28.9L49.2 29.1L42.4 29.7L41.9 29.7L41.5 29.3L41.3 28.8L41.2 28.3L40.2 24.1L38.8 16.0L38.5 14.5L38.4 13.8L38.5 13.0L38.7 12.2L39.0 11.4L39.3 10.6L40.4 8.0L40.6 7.6L40.5 7.3L40.3 7.0L39.9 6.7L39.5 6.6L39.1 6.6L38.6 6.9L38.3 7.5L36.6 10.2L35.3 12.3L34.5 13.6L33.8 14.4L33.2 14.9L32.1 15.8L31.0 16.4L29.9 16.7L27.8 17.0L25.9 17.1L24.5 17.0L22.8 16.6L20.9 16.1L18.8 15.3L17.5 14.7L16.4 14.0L15.3 13.2L14.2 12.2L13.0 10.9L12.2 9.7L11.5 8.5L9.8 3.9L8.9 2.0L8.4 1.2L7.8 0.6L7.0 0.2L6.0 0.0L4.8 0.0L3.7 0.2L2.6 0.4L1.6 0.9L0.7 1.5L0.2 2.3L0.0 3.1L0.1 4.2L0.3 4.9L0.6 5.7L1.2 6.3L2.4 7.4L3.8 8.6L5.2 9.8L7.0 11.2L9.0 12.6L11.1 13.9L13.4 15.0L15.5 16.1L17.7 16.9L21.1 18.1L25.0 19.6L29.6 21.2L34.2 22.6L37.4 23.7L41.5 25.3L42.4 25.5L43.3 25.6L44.3 25.4L45.3 25.1L47.0 24.4L48.6 23.7L50.0 22.8L51.4 21.7L53.9 19.3L57.5 16.0L58.5 15.2L59.2 14.7L59.8 14.3L60.3 14.0L60.5 14.0L60.9 14.1L61.7 14.8L62.2 15.3L62.7 15.4L63.1 15.4L63.7 15.0L64.5 14.2L65.5 13.5L66.6 13.1L67.9 13.0L69.1 13.0L70.4 13.3L71.7 13.8L72.8 14.3L74.2 15.3L75.4 16.4L76.7 17.9L85.4 28.5Z"
+                />
+              </svg>
+              <figcaption>Suzuka</figcaption>
+            </figure>
+          </div>
+          <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="game" id="start">Start</button>
+          <p id="result" role="status"></p>
+        </section>
+        <section id="rally" data-heading="Keep it up">
+          <p>Tap the ball to keep it in the air. You can also use the space bar.</p>
+          <div id="court"><button id="volley" aria-label="Hit the ball"></button></div>
+          <p id="score" role="status">Tap to serve</p>
+        </section>
+      </div>
+    </dialog>
+    <audio id="audio" preload="none" src="room/dusk.mp3"></audio>
+  </body>
 </html>

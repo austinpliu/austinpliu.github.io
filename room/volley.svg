@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs>
+  <radialGradient id="glint" cx=".3" cy=".2" r=".77"><stop stop-color="#fff3cc" stop-opacity=".45"/><stop offset=".59" stop-color="#fff3cc" stop-opacity="0"/><stop offset="1" stop-color="#4e253e" stop-opacity=".32"/></radialGradient>
+  <g id="panel" stroke="#302942" stroke-width="1.6" stroke-linejoin="round">
+   <path fill="#f4ba43" d="M50 50Q70 24 50 1A49 49 0 0 0 7.565 74.5Q33 44 50 50"/>
+   <path fill="#3f659c" d="M50 1Q9 20 7.565 74.5Q24 54 30 54Q33 20 59 15Q56 7 50 1Z"/>
+  </g>
+ </defs>
+ <circle cx="50" cy="50" r="49" fill="#efaa31"/>
+ <use href="#panel"/><use href="#panel" transform="rotate(120 50 50)"/><use href="#panel" transform="rotate(240 50 50)"/>
+ <circle cx="50" cy="50" r="48.8" fill="url(#glint)" stroke="#302942" stroke-width="2.2"/>
+</svg>
