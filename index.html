@@ -11,8 +11,9 @@
     />
     <link rel="icon" href="room/seal.svg" />
     <link rel="preload" as="image" href="room/dusk.webp" />
-    <link rel="stylesheet" href="room/style.css?v=4" />
-    <script defer src="room/main.js?v=4"></script>
+    <link rel="preload" as="image" href="room/east.webp" />
+    <link rel="stylesheet" href="room/style.css?v=5" />
+    <script defer src="room/main.js?v=5"></script>
   </head>
   <body>
     <svg
@@ -103,7 +104,7 @@
             draggable="false"
           />
           <div class="pane" aria-hidden="true">
-            <div id="landscape"></div>
+            <div id="landscape" class="east" style="background-position: 99.6% 50%"></div>
             <div id="weather"></div>
           </div>
           <div id="foliage" aria-hidden="true"></div>
@@ -112,12 +113,7 @@
             <button data-open="destinations" aria-label="Choose destination">
               <svg><use href="#pin" /></svg><span id="place">Tokyo</span
               ><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" /></svg></button
-            ><button
-              id="random"
-              aria-label="Shuffle every 30s"
-              title="Shuffle every 30s"
-              aria-pressed="false"
-            >
+            ><button id="random" aria-label="Shuffle every 30s" aria-pressed="false">
               <svg viewBox="0 0 24 24">
                 <path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3" />
               </svg>
@@ -139,30 +135,30 @@
                   <a
                     href="mailto:austinliu06@gmail.com"
                     aria-label="Email Austin"
-                    title="austinliu06@gmail.com"
+                    data-hint="austinliu06@gmail.com"
                     ><svg><use href="#mail" /></svg
                   ></a>
-                  <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" title="LinkedIn"
+                  <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" data-hint="LinkedIn"
                     ><svg><use href="#linkedin" /></svg
                   ></a>
-                  <a href="https://github.com/austinpliu" aria-label="GitHub" title="GitHub"
+                  <a href="https://github.com/austinpliu" aria-label="GitHub" data-hint="GitHub"
                     ><svg><use href="#github" /></svg
                   ></a>
                   <a
                     href="https://x.com/thataustinliu"
-                    title="X · @thataustinliu"
+                    data-hint="X · @thataustinliu"
                     aria-label="X, @thataustinliu"
                     ><svg><use href="#x-logo" /></svg
                   ></a>
-                  <a class="writing" href="https://medium.com/@austinpliu" title="Medium">Medium</a>
+                  <a class="writing" href="https://medium.com/@austinpliu">Medium</a>
                 </nav>
               </div>
-              <button id="kitty" aria-label="Say hi to the cat">
+              <div id="kitty" aria-hidden="true">
                 <pre>
  /\_/\
 ( •ᴗ• )
  /   づ</pre>
-              </button>
+              </div>
             </div>
             <button id="fold" aria-label="Fold profile" aria-expanded="true">
               <svg viewBox="0 0 16 16"><path d="m3 10 5-5 5 5" /></svg>
@@ -182,6 +178,7 @@
           <button class="object" id="stack" data-open="library" aria-label="Reading list"></button>
           <button class="object" id="shelf" data-open="library" aria-label="Bookshelf"></button>
           <button class="object" id="puzzle" data-open="cube" aria-label="Twist the cube">
+            <span class="cast" aria-hidden="true"></span>
             <div class="model"></div>
           </button>
           <button class="object" id="headphones" aria-label="Play music"></button>
@@ -265,16 +262,20 @@
           </button>
           <button class="object" id="lamp" aria-label="Change the light"></button>
           <button class="object" id="radio" aria-label="Play music"></button>
-          <button class="object" id="bowl" aria-label="Order ramen"></button>
+
           <button class="object" id="map" data-open="atlas" aria-label="AtlasWatch"></button>
           <button class="object" id="car" data-open="race" aria-label="Lights out"></button>
           <button class="object" id="ball" data-open="rally" aria-label="Keep it up"></button>
           <button class="object" id="bonsai" aria-label="Shake the tree"></button>
-          <button class="object" id="chime" aria-label="Ring the chime"><i></i></button>
+          <button class="object" id="chime" aria-label="Ring the chime">
+            <img src="room/chime.svg" alt="" draggable="false" />
+          </button>
           <button class="object" id="daruma" aria-label="Make a wish"></button>
           <button class="object" id="postcard" data-open="photos" aria-label="Iceland postcards"></button>
           <button class="object" id="prints" data-open="photos" aria-label="Open photo album"></button>
-          <button class="object" id="lantern" aria-label="Change the light"><i></i><b></b></button>
+          <button class="object" id="lantern" aria-label="Change the light">
+            <img src="room/lantern.svg" alt="" draggable="false" />
+          </button>
           <div id="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div id="speech" role="status"></div>
         </div>
@@ -303,6 +304,7 @@
           <svg><use href="#menu" /></svg>
         </button>
       </div>
+      <div id="hint" aria-hidden="true" hidden><span></span></div>
       <div class="swipe" aria-hidden="true">← swipe to explore →</div>
     </main>
     <dialog aria-labelledby="panelTitle">
@@ -324,8 +326,8 @@
             <button data-open="cube">Puzzle cube</button>
           </div>
           <p>
-            Explore the room by tapping the objects that sparkle. Try the lamp, the cat, or the bowl of
-            ramen.
+            Explore the room by tapping the objects that sparkle. Try the lamp, the roaming cat, or the wind
+            chime.
           </p>
           <div class="extras">
             <button data-open="race">Lights out</button><button data-open="rally">Keep it up</button

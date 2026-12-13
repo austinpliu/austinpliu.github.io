@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 222" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <radialGradient id="paper" cx=".43" cy=".47" r=".56">
+   <stop stop-color="#fff8bc"/><stop offset=".28" stop-color="#ffcb6b"/><stop offset=".57" stop-color="#fb7732"/><stop offset=".79" stop-color="#db3921"/><stop offset=".95" stop-color="#8c1d1c"/><stop offset="1" stop-color="#451321"/>
+  </radialGradient>
+  <linearGradient id="lacquer">
+   <stop stop-color="#120f18"/><stop offset=".21" stop-color="#604238"/><stop offset=".32" stop-color="#a46234"/><stop offset=".43" stop-color="#422725"/><stop offset=".8" stop-color="#1d161c"/><stop offset="1" stop-color="#41201b"/>
+  </linearGradient>
+  <pattern id="grain" width="7" height="13" patternUnits="userSpaceOnUse">
+   <path d="m2 2 1 4m3 3-1 3M0 10l2 1" stroke="#771314" opacity=".15" stroke-width=".65"/>
+  </pattern>
+  <path id="shade" d="M34 42C12 49 5 68 5 96s8 51 30 57h40c22-6 30-29 30-57s-7-47-29-54Z"/>
+  <g id="cap" stroke="#21121a" stroke-width="1.7">
+   <path d="M34 0q21-4 42 0v9q-21-3-42 0Z" fill="url(#lacquer)"/>
+   <path d="M35 2q20-4 40 0" stroke="#f2b358" stroke-width="1.2"/>
+   <path d="M36 6q20-4 38 0" stroke="#bd793c" stroke-width=".9"/>
+  </g>
+ </defs>
+ <path d="M55-2v24m-3 13q-14-18 3-17t3 17" stroke="#180f19" stroke-width="4"/>
+ <path d="M54-2v23m-3 10q-9-12 3-12" stroke="#b2773b"/>
+ <path d="M53 156v31m4-31v31" stroke="#48161b" stroke-width="3"/>
+ <path d="M52 182q-2 20-7 34l10 4 10-4q-5-12-7-34" fill="#a6261f" stroke="#39151d" stroke-width="2"/>
+ <path d="M53 184l-5 30m7-28-2 32m5-32 4 29" stroke="#f87031" stroke-width="1.6"/>
+ <g stroke="#50151b" fill="#cf752d" stroke-width="1.6">
+  <circle cx="55" cy="171" r="5"/><path d="M49 179h12l1 6H48Z"/>
+ </g>
+ <path d="M51 181h6m-5-11 2-2" stroke="#ffdc84" stroke-width="2"/>
+ <use href="#shade" fill="url(#paper)" stroke="#1d1016" stroke-width="2.5"/>
+ <use href="#shade" fill="url(#grain)"/>
+ <g stroke="#7d1518" opacity=".57" stroke-width="1.45">
+  <path d="M24 48Q55 40 86 48M17 55Q55 47 93 55M13 62Q55 55 97 62M10 69Q55 63 100 69M8 76Q55 71 102 76M7 83Q55 79 103 83M6 90Q55 88 104 90M6 97H104M6 104Q55 106 104 104M7 111Q55 115 103 111M8 118Q55 123 102 118M10 125Q55 131 100 125M13 132Q55 139 97 132M17 139Q55 147 93 139M24 146Q55 154 86 146"/>
+ </g>
+ <path d="M40 44C13 51 10 140 40 151M71 44C99 52 97 139 70 151" stroke="#722021" opacity=".4" stroke-width="1.4"/>
+ <path d="M28 50Q12 64 10 87M10 108l2 10m6 12 5 8" stroke="#ffb044" opacity=".8" stroke-width="1.7"/>
+ <use href="#cap" transform="translate(0 35)"/><use href="#cap" transform="translate(0 159) scale(1 -1)"/>
+</svg>

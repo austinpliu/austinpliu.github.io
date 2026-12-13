@@ -25,25 +25,63 @@ setMotion(matchMedia("(prefers-reduced-motion: reduce)").matches);
 $("motion").onclick = () => setMotion(!reduced());
 
 // Keep the desk centered on smaller screens, with the rest of the room a swipe away.
-function positionView() {
-  view.scrollLeft = portrait.matches ? room.clientWidth * 0.55 - view.clientWidth / 2 : 0;
+let center = 0.55;
+function viewOffset() {
+  return portrait.matches ? room.clientWidth * center - view.clientWidth / 2 : 0;
+}
+function positionView(smooth = false) {
+  view.scrollTo({ left: viewOffset(), behavior: smooth && !reduced() ? "smooth" : "instant" });
 }
 positionView();
-window.addEventListener("resize", positionView);
+window.addEventListener("resize", () => positionView());
 view.addEventListener("scroll", () => {
-  if (
-    Math.abs(view.scrollLeft - (portrait.matches ? room.clientWidth * 0.55 - view.clientWidth / 2 : 0)) > 30
-  ) {
-    document.querySelector(".swipe").hidden = true;
-  }
+  if (Math.abs(view.scrollLeft - viewOffset()) > 30) document.querySelector(".swipe").hidden = true;
 });
 view.addEventListener("wheel", (event) => {
   if (event.ctrlKey || event.deltaX || view.scrollWidth <= view.clientWidth) return;
   view.scrollLeft += event.deltaY;
 });
 
+// Paper labels live above the scrollable room, so they can be kept on screen.
+const hint = $("hint");
+let hintTarget;
+function hideHint() {
+  hint.hidden = true;
+  hintTarget = null;
+}
+function showHint(target) {
+  if (dialog.open) return;
+  hintTarget = target;
+  hint.firstElementChild.textContent = target.dataset.hint || target.getAttribute("aria-label");
+  hint.hidden = false;
+  const rect = target.getBoundingClientRect();
+  const x = rect.left + (rect.width - hint.offsetWidth) / 2;
+  const y = rect.top - hint.offsetHeight - 10;
+  hint.style.left = Math.max(10, Math.min(x, innerWidth - hint.offsetWidth - 10)) + "px";
+  hint.style.top = (y < 8 ? rect.bottom + 10 : y) + "px";
+}
+for (const target of document.querySelectorAll(
+  "main .object, main [data-hint], #random, #controls button, #player button",
+)) {
+  target.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse") showHint(target);
+  });
+  target.addEventListener("focus", () => {
+    if (target.matches(":focus-visible")) showHint(target);
+  });
+  for (const event of ["pointerleave", "blur", "click"]) target.addEventListener(event, hideHint);
+}
+view.addEventListener("scroll", hideHint);
+window.addEventListener("resize", () => {
+  if (hintTarget) showHint(hintTarget);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideHint();
+});
+
 let active;
 function openPanel(id) {
+  hideHint();
   active = id;
   dialog.dataset.page = id;
   const section = $(id);
@@ -227,37 +265,15 @@ function say(source, text) {
   }, 3000);
 }
 let petCount = 0;
-function pet(source) {
+$("cat").onclick = () => {
   const faces = ["=^･ω･^=", "にゃん ♡", "purrrrr…", "(－ω－) zzZ"];
   const face = document.body.classList.contains("rainy")
     ? "雨だね ☂"
     : !audio.paused
       ? "ฅ^•ﻌ•^ฅ  ♫"
       : faces[petCount++ % faces.length];
-  say(source, face);
-  const cat = document.querySelector("#kitty pre");
-  cat.textContent = cat.textContent.replace("•ᴗ•", "^ᴗ^");
-  setTimeout(() => {
-    cat.textContent = cat.textContent.replace("^ᴗ^", "•ᴗ•");
-  }, 1700);
-}
-$("cat").onclick = () => {
-  pet("cat");
+  say("cat", face);
   if (!reduced()) scheduleCat(3200);
-};
-$("kitty").onclick = () => {
-  pet("kitty");
-  if (!reduced()) scheduleCat(1100);
-};
-let order = 0;
-$("bowl").onclick = () => {
-  const phrases = [
-    "ラーメンを一つ  ·  One ramen",
-    "味玉も  ·  An egg, too",
-    "いただきます！  ·  Time to eat!",
-    "ごちそうさま  ·  Thanks for the meal",
-  ];
-  say("bowl", phrases[order++ % phrases.length]);
 };
 $("daruma").onclick = () => say("daruma", "願いが叶いますように ✧");
 $("chime").onclick = () => {
@@ -465,28 +481,50 @@ function scene(el, index) {
 let currentPlace = 5,
   timer,
   bag = [];
+// Horizontal focal points within each pane. Leave the full window visible
+// on wide screens and bring off-center landmarks into the crop on phones.
+const focalPoints = {
+  Beijing: 0.68,
+  Seoul: 0.76,
+  Osaka: 0.78,
+  Kyoto: 0.81,
+  Tokyo: 0.33,
+  Shenzhen: 0.73,
+  Chongqing: 0.4,
+  Iceland: 0.36,
+  Paris: 0.85,
+  London: 0.72,
+  Brussels: 0.72,
+  Madrid: 0.7,
+  Barcelona: 0.7,
+  Valencia: 0.7,
+  Seville: 0.69,
+  "New York City": 0.62,
+  Yosemite: 0.61,
+};
+function frameWindow(fold) {
+  const focus = focalPoints[places[currentPlace]] ?? 0.5;
+  center = fold ? Math.max(0.51, Math.min(0.66, 0.3656 + 0.4267 * focus)) : 0.55;
+  room.style.setProperty("--center", center * 100 + "%");
+  positionView(true);
+}
 function foldProfile(fold) {
   $("intro").classList.toggle("folded", fold);
   $("fold").setAttribute("aria-expanded", !fold);
   label("fold", fold ? "Show profile" : "Fold profile");
+  frameWindow(fold);
 }
 $("fold").onclick = () => foldProfile(!$("intro").classList.contains("folded"));
 function showPlace(index) {
   currentPlace = index;
   const next = $("landscape").cloneNode(false);
   scene(next, index);
-  next.classList.toggle("night", index === 26 || index === 9);
-  next.style.opacity = index === 5 ? "0" : "1";
   const previous = $("landscape");
   previous.removeAttribute("id");
   previous.classList.add("departing");
   previous.after(next);
-  const end = index === 5 ? 0 : 1;
-  const animated = end ? next : previous;
   if (reduced()) previous.remove();
-  else
-    animated.animate([{ opacity: 1 - end }, { opacity: end }], { duration: 620 }).onfinish = () =>
-      previous.remove();
+  else next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620 }).onfinish = () => previous.remove();
   $("place").textContent = places[index];
   label("window", "View from " + places[index] + ". Choose window view");
   [...$("places").children].forEach((button, i) => button.setAttribute("aria-pressed", index === i));
@@ -498,25 +536,28 @@ function randomView() {
 function revealScene() {
   if (!portrait.matches) return;
   foldProfile(true);
-  view.scrollTo({
-    left: room.clientWidth * 0.55 - view.clientWidth / 2,
-    behavior: reduced() ? "auto" : "smooth",
-  });
 }
 function shuffle(on) {
   clearInterval(timer);
   timer = null;
   if (on) {
-    revealScene();
     randomView();
+    revealScene();
     timer = setInterval(() => {
-      if (!document.hidden && !active) randomView();
+      if (document.hidden || active) return;
+      randomView();
+      // Avoid pulling someone back to the window if they've gone exploring.
+      if (
+        portrait.matches &&
+        $("intro").classList.contains("folded") &&
+        Math.abs(view.scrollLeft - viewOffset()) < 4
+      )
+        frameWindow(true);
     }, 30000);
   }
   for (const id of ["shuffle", "random"]) $(id).setAttribute("aria-pressed", on);
   $("shuffle").textContent = on ? "Stop shuffle" : "Shuffle every 30s";
-  $("random").title = on ? "Stop shuffle" : "Shuffle every 30s";
-  label("random", $("random").title);
+  label("random", $("shuffle").textContent);
 }
 places.forEach((place, i) => {
   const b = document.createElement("button");
@@ -545,7 +586,7 @@ $("surprise").onclick = () => {
   revealScene();
 };
 
-// Each book appears in the room as well as in the enlarged shelf.
+// The first three books are painted into the stack under the camera.
 const books = [
   ["Project Hail Mary", "Andy Weir", "#344563"],
   ["The Martian", "Andy Weir", "#8e3823"],
@@ -564,12 +605,26 @@ books.forEach(([name, author, color], i) => {
   row.style.setProperty("--binding", color);
   row.innerHTML = "<strong>" + name + "</strong><small>" + author + "</small>";
   $("books").append(row);
-  if (i >= 3) {
-    const spine = document.createElement("i");
-    spine.textContent = name;
-    $("shelf").append(spine);
-  }
 });
+
+// Use the same coordinates as the underlying illustration. Center the lettering
+// on each curved spine and reserve space for the gold rules at either end.
+const bindings = books.slice(3).map(([name, , color], i) => {
+  const height = [73, 79, 76, 78, 81, 79, 81, 83][i];
+  const length = Math.min(height - 17, name.length * 4.4);
+  return `<g transform="translate(${17 * i} ${83 - height})">
+    <rect width="17" height="${height}" rx="1.6" fill="${color}" stroke="#160f15" stroke-width="1.6"/>
+    <rect width="17" height="${height}" rx="1.6" fill="url(#bindingLight)"/>
+    <path d="M2 4h13M2 6h13M2 ${height - 5}h13" stroke="#e2ad62" stroke-width=".8"/>
+    <text x="0" y="0" transform="translate(8.5 ${height / 2}) rotate(90)" textLength="${length}" lengthAdjust="spacingAndGlyphs">${name}</text>
+    </g>`;
+});
+$("shelf").innerHTML = `<svg viewBox="-1 -1 138 85" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="bindingLight">
+<stop stop-color="#140c10" stop-opacity=".65"/><stop offset=".16" stop-color="#ffce83" stop-opacity=".28"/>
+<stop offset=".33" stop-color="#ffce83" stop-opacity=".05"/><stop offset=".82" stop-color="#130b1c" stop-opacity=".28"/>
+<stop offset="1" stop-color="#130b1c" stop-opacity=".7"/>
+</linearGradient></defs>${bindings.join("")}</svg>`;
 
 // Ambient details
 const inkLines = [];
@@ -588,7 +643,7 @@ for (const [left, top, width, angle] of [
   [51, 1, 1.8, -16],
   [57, 1, 2, 32],
   [82, 45, 1.8, 24],
-  [82.7, 49, 2, -8],
+  [82.2, 49, 2, -8],
   [83.6, 54, 2.2, -15],
   [83, 59, 1.8, 14],
   [84.3, 62.5, 2.2, -23],
