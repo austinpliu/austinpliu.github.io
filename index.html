@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#332640" />
     <meta
       name="description"
-      content="Austin Liu studies economics and political science at Vanderbilt and writes about crypto markets, DeFi and digital asset policy. Explore his work, projects and photos."
+      content="Austin Liu studies economics and political science at Vanderbilt and writes about crypto markets and DeFi. Explore his work, projects and photos."
     />
     <link rel="icon" href="room/seal.svg" />
     <link rel="preload" as="image" href="room/dusk.webp" />
-    <link rel="stylesheet" href="room/style.css?v=2" />
-    <script defer src="room/main.js?v=2"></script>
+    <link rel="stylesheet" href="room/style.css?v=4" />
+    <script defer src="room/main.js?v=4"></script>
   </head>
   <body>
     <svg
@@ -38,10 +38,15 @@
           d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.29-3.7-1.29-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.7-1.47-2.44-.28-5-1.22-5-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .93-.3 3.03 1.13a10.46 10.46 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91a4.26 4.26 0 0 1 1.13 2.95c0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.02.75 2.07v2.97c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"
         />
       </symbol>
-      <symbol id="medium" viewBox="0 0 24 24" stroke="none" fill="currentColor">
-        <ellipse cx="6.7" cy="12" rx="6.4" ry="6.7" />
-        <ellipse cx="17" cy="12" rx="3.2" ry="6.4" />
-        <ellipse cx="22.5" cy="12" rx="1.2" ry="5.8" />
+      <symbol id="x-logo" viewBox="0 0 24 24">
+        <path d="M3 3h5l13 18h-5zM3 21l7.5-8.2M21 3l-7.6 8.2" stroke-width="2" />
+      </symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.8" />
+      </symbol>
+      <symbol id="file" viewBox="0 0 24 24">
+        <path d="M5 2H15L20 7V22H5Z M14 2V8H20 M9 12H16M9 16H15" />
       </symbol>
       <symbol id="sun" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4.4" />
@@ -67,7 +72,17 @@
         <path d="M19 5v14" stroke-width="2.5" />
       </symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M14 5l7 7-7 7" /></symbol>
-      <symbol id="swoop" viewBox="0 0 64 46"><path d="M3 4Q9 36 58 36M47 25l12 11-14 7" /></symbol>
+      <symbol id="leaf" viewBox="0 0 40 60">
+        <path
+          fill="#535418"
+          stroke="#171817"
+          d="M20 7C5-3-2 14 4 28Q6 39 22 57C20 43 45 28 37 11Q31-1 20 7Z"
+        />
+        <path
+          fill="#ac9621"
+          d="M20 7Q26 25 21 54Q19 29 20 7M21 20Q31 17 36 11Q29 21 21 22M21 32Q28 29 35 21Q31 31 21 34M21 23Q11 17 5 16Q10 21 21 25M22 39Q11 30 6 29Q11 35 22 41"
+        />
+      </symbol>
     </svg>
     <main>
       <div id="view" tabindex="-1">
@@ -75,7 +90,7 @@
           <img
             class="scene"
             src="room/dusk.webp"
-            alt="A lamp lights a wooden desk overlooking cherry blossoms and the Tokyo skyline."
+            alt="A lamp lights a wooden desk overlooking an illustrated skyline."
             fetchpriority="high"
             draggable="false"
           />
@@ -87,78 +102,180 @@
             fetchpriority="low"
             draggable="false"
           />
-          <div id="weather" aria-hidden="true"></div>
+          <div class="pane" aria-hidden="true">
+            <div id="landscape"></div>
+            <div id="weather"></div>
+          </div>
+          <div id="foliage" aria-hidden="true"></div>
+          <button id="window" data-open="destinations" aria-label="Choose window view"></button>
+          <div id="location" class="glass">
+            <button data-open="destinations" aria-label="Choose destination">
+              <svg><use href="#pin" /></svg><span id="place">Tokyo</span
+              ><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" /></svg></button
+            ><button
+              id="random"
+              aria-label="Shuffle every 30s"
+              title="Shuffle every 30s"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3" />
+              </svg>
+            </button>
+          </div>
           <div class="glow"></div>
           <header id="intro">
             <div class="sheet">
               <h1>Austin Liu<img src="room/seal.svg" alt="刘" lang="zh" /></h1>
-              <svg class="underline" viewBox="0 0 220 13" aria-hidden="true">
-                <path
-                  d="M3 10Q70 -1 217 5Q123 4 68 10"
-                  stroke="#e68474"
-                  stroke-width="3"
-                  fill="none"
-                  stroke-linecap="round"
-                />
-              </svg>
-              <p>
-                I study economics and political science at Vanderbilt and write about crypto markets and
-                policy.
+              <p>Economics &amp; political science at Vanderbilt. I write about crypto markets and DeFi.</p>
+              <p class="building">
+                Building <a href="https://vanderbiltsimulator.vercel.app/">Vanderbilt Simulator ↗</a>
               </p>
-              <nav aria-label="Contact and profiles">
-                <a
-                  href="mailto:austin@austinpliu.com"
-                  aria-label="Email Austin"
-                  title="austin@austinpliu.com"
-                  ><svg><use href="#mail" /></svg
-                ></a>
-                <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" title="LinkedIn"
-                  ><svg><use href="#linkedin" /></svg
-                ></a>
-                <a href="https://github.com/austinpliu" aria-label="GitHub" title="GitHub"
-                  ><svg><use href="#github" /></svg
-                ></a>
-                <a href="https://medium.com/@austinpliu" aria-label="Medium" title="Medium"
-                  ><svg><use href="#medium" /></svg
-                ></a>
-              </nav>
+              <div class="contact">
+                <button id="resume" data-open="work">
+                  <svg><use href="#file" /></svg>Résumé
+                </button>
+                <nav aria-label="Contact and profiles">
+                  <a
+                    href="mailto:austinliu06@gmail.com"
+                    aria-label="Email Austin"
+                    title="austinliu06@gmail.com"
+                    ><svg><use href="#mail" /></svg
+                  ></a>
+                  <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" title="LinkedIn"
+                    ><svg><use href="#linkedin" /></svg
+                  ></a>
+                  <a href="https://github.com/austinpliu" aria-label="GitHub" title="GitHub"
+                    ><svg><use href="#github" /></svg
+                  ></a>
+                  <a
+                    href="https://x.com/thataustinliu"
+                    title="X · @thataustinliu"
+                    aria-label="X, @thataustinliu"
+                    ><svg><use href="#x-logo" /></svg
+                  ></a>
+                  <a class="writing" href="https://medium.com/@austinpliu" title="Medium">Medium</a>
+                </nav>
+              </div>
               <button id="kitty" aria-label="Say hi to the cat">
-                <span>♡</span>
                 <pre>
  /\_/\
 ( •ᴗ• )
  /   づ</pre>
               </button>
             </div>
+            <button id="fold" aria-label="Fold profile" aria-expanded="true">
+              <svg viewBox="0 0 16 16"><path d="m3 10 5-5 5 5" /></svg>
+            </button>
           </header>
-          <button class="object primary" id="resume" data-open="work">
-            <span
-              >Résumé<svg><use href="#swoop" /></svg
-            ></span>
+          <button class="object" id="notebook" data-open="doodle" aria-label="Doodle">
+            <canvas width="1200" height="460" aria-hidden="true"></canvas>
           </button>
-          <button class="object primary" id="laptop" data-open="projects">
-            <span
-              >Projects<svg><use href="#swoop" /></svg
-            ></span>
+          <button class="object" id="laptop" data-open="projects" aria-label="Projects &amp; writing">
+            <div class="screen" aria-hidden="true">
+              <div id="code"></div>
+              <div id="robot"><i></i></div>
+              <b>Projects ↗</b>
+            </div>
           </button>
-          <button class="object primary" id="camera" data-open="photos">
-            <span
-              >Photos<svg><use href="#swoop" /></svg
-            ></span>
+          <button class="object" id="camera" data-open="photos" aria-label="Photos"></button>
+          <button class="object" id="stack" data-open="library" aria-label="Reading list"></button>
+          <button class="object" id="shelf" data-open="library" aria-label="Bookshelf"></button>
+          <button class="object" id="puzzle" data-open="cube" aria-label="Twist the cube">
+            <div class="model"></div>
           </button>
-          <button class="object" id="cat" aria-label="Pet the cat"></button>
+          <button class="object" id="headphones" aria-label="Play music"></button>
+          <button class="object" id="mug" aria-label="Duck mug"></button>
+          <button class="object" id="cat" aria-label="Pet the cat">
+            <svg viewBox="0 0 138 160" aria-hidden="true" class="tabby">
+              <defs>
+                <linearGradient id="ginger" x1="0" y1="0" x2=".92" y2=".6">
+                  <stop stop-color="#ffde9e" />
+                  <stop offset=".4" stop-color="#ec9552" />
+                  <stop offset="1" stop-color="#ae4f2b" />
+                </linearGradient>
+                <linearGradient id="bib">
+                  <stop stop-color="#fff1c8" />
+                  <stop offset="1" stop-color="#e5b18c" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="72" cy="151" rx="62" ry="7" fill="#311521" opacity=".55" stroke="none" />
+              <g stroke="#462536" stroke-width="1.6" fill="url(#ginger)">
+                <g class="tail">
+                  <path d="M87 135q39 8 32-26c-4-18 15-23 17-2 4 39-12 50-54 45Z" />
+                  <path
+                    d="M113 149l-7-12 6-3 7 12M127 139l-12-9 3-5 12 6M134 118l-14-1v-5l15-1"
+                    fill="#8b4026"
+                    stroke="none"
+                  />
+                  <path d="M119 107q-1-19 11-12 5 2 6 13-7-4-17-1Z" fill="url(#bib)" stroke="none" />
+                </g>
+                <path
+                  d="M26 60Q13 88 28 111L25 139Q2 152 28 153L89 152Q110 149 103 121C88 74 75 67 68 57Z"
+                />
+                <path
+                  d="M26 64Q18 85 27 100L24 103 32 110 30 136Q11 148 21 151L43 149 60 104 54 65"
+                  fill="url(#bib)"
+                  stroke="none"
+                />
+                <path
+                  d="M71 68L59 89Q71 82 77 75M83 84L70 99Q82 95 88 90M91 96L79 106Q90 105 97 108"
+                  fill="#9e4223"
+                  stroke="none"
+                />
+                <path
+                  d="M61 101C49 117 64 138 52 142L47 149Q30 155 34 144L39 138 38 106"
+                  fill="url(#bib)"
+                />
+                <path d="M92 118C80 95 55 106 64 137Q48 138 49 149L91 148" />
+                <path d="M64 139Q52 139 50 148H67L75 144Z" fill="#fce9c0" stroke="none" />
+                <path d="M102 126L88 124 102 120M103 139L87 134 102 132" fill="#8d3b22" stroke="none" />
+                <path d="M22 68Q48 84 72 67L74 74Q44 88 22 74Z" fill="#8a2023" />
+                <circle cx="34" cy="81" r="5" fill="#f8bb43" />
+                <g class="head">
+                  <path
+                    d="M14 31L14 7Q15 2 35 19Q49 14 62 19L82 5Q86 4 81 36C92 65 63 74 44 74Q5 72 12 49L9 48Z"
+                  />
+                  <path fill="#dd8172" d="M17 27L17 11 29 21ZM68 21L80 11 77 29Z" />
+                  <path
+                    fill="url(#bib)"
+                    stroke="none"
+                    d="M14 51Q27 55 38 42Q42 36 46 43Q48 55 80 54C73 81 10 77 14 51Z"
+                  />
+                  <path
+                    fill="#9f4525"
+                    stroke="none"
+                    d="M32 19L37 31 37 18M42 17L46 34 51 17M54 18L54 29 60 19 M82 40L69 44 83 47M81 49L66 51 79 55M12 37L21 43 11 42"
+                  />
+                  <g class="eyes" fill="#211827" stroke="none">
+                    <ellipse cx="28" cy="44" rx="4" ry="5" />
+                    <ellipse cx="58" cy="44" rx="4" ry="5" />
+                    <circle cx="27" cy="42" r="1.45" fill="white" />
+                    <circle cx="57" cy="42" r="1.45" fill="white" />
+                  </g>
+                  <path d="M40 51L43 54 46 51Z" fill="#cc6950" />
+                  <path
+                    d="M43 54q-2 6-7 3m7-3q2 6 7 3M23 53L2 50M24 57L3 60M63 54L88 50M62 57L88 61"
+                    stroke-width="1.15"
+                    fill="none"
+                  />
+                </g>
+              </g>
+            </svg>
+          </button>
           <button class="object" id="lamp" aria-label="Change the light"></button>
           <button class="object" id="radio" aria-label="Play music"></button>
           <button class="object" id="bowl" aria-label="Order ramen"></button>
           <button class="object" id="map" data-open="atlas" aria-label="AtlasWatch"></button>
           <button class="object" id="car" data-open="race" aria-label="Lights out"></button>
           <button class="object" id="ball" data-open="rally" aria-label="Keep it up"></button>
-          <button class="object" id="flowers" aria-label="Scatter petals"></button>
-          <button class="object" id="chime" aria-label="Ring the chime"></button>
+          <button class="object" id="bonsai" aria-label="Shake the tree"></button>
+          <button class="object" id="chime" aria-label="Ring the chime"><i></i></button>
           <button class="object" id="daruma" aria-label="Make a wish"></button>
           <button class="object" id="postcard" data-open="photos" aria-label="Iceland postcards"></button>
           <button class="object" id="prints" data-open="photos" aria-label="Open photo album"></button>
-          <button class="object" id="lantern" aria-label="Change the light"></button>
+          <button class="object" id="lantern" aria-label="Change the light"><i></i><b></b></button>
+          <div id="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div id="speech" role="status"></div>
         </div>
       </div>
@@ -201,6 +318,10 @@
             <button data-open="work">Résumé</button
             ><button data-open="projects">Projects &amp; writing</button
             ><button data-open="photos">Iceland photos</button>
+            <button data-open="library">Bookshelf</button>
+            <button data-open="destinations">Window views</button>
+            <button data-open="doodle">Doodle</button>
+            <button data-open="cube">Puzzle cube</button>
           </div>
           <p>
             Explore the room by tapping the objects that sparkle. Try the lamp, the cat, or the bowl of
@@ -210,40 +331,33 @@
             <button data-open="race">Lights out</button><button data-open="rally">Keep it up</button
             ><button id="motion" aria-pressed="false">Reduce motion</button>
           </div>
-          <a href="mailto:austin@austinpliu.com">austin@austinpliu.com</a>
+          <a href="mailto:austinliu06@gmail.com">austinliu06@gmail.com</a>
         </section>
         <section id="work" data-heading="Résumé">
           <div class="person">
             <img src="headshot.jpg" alt="Austin Liu" />
             <div>
               <h3>Austin Liu</h3>
-              <a href="mailto:austin@austinpliu.com">austin@austinpliu.com</a> ·
+              <a href="mailto:austinliu06@gmail.com">austinliu06@gmail.com</a> ·
               <a href="https://linkedin.com/in/austinpliu">LinkedIn</a>
             </div>
           </div>
-          <p>
-            I'm a junior at Vanderbilt studying economics and political science, with a minor in data
-            science. I research how DeFi holds up under stress, how people keep digital assets safe, and how
-            U.S. policy shapes both.
-          </p>
-          <button id="print">Print / Save PDF</button>
+          <p>Vanderbilt junior studying economics and political science with a minor in data science.</p>
+
           <h3>Work</h3>
           <ul class="rows">
             <li>
               <div class="top"><span class="org">Coinbase</span><span class="when">Summer 2027</span></div>
               <div class="role">Incoming intern, Sales, Trading &amp; Prime</div>
-              <p class="what">
-                Earned the offer by placing in the top 20 of the Institutional Client Strategy Challenge.
-              </p>
+              <p class="what">Top 20 in the Institutional Client Strategy Challenge.</p>
             </li>
             <li>
               <div class="top">
-                <span class="org">Mangrove AI</span><span class="when">2026 – now</span>
+                <span class="org">Mangrove AI</span><span class="when">2026 – Oct 2026</span>
               </div>
               <div class="role">Research and product analyst</div>
               <p class="what">
-                I write four to six research pieces a month, built the company's Discord community from an
-                empty server, and wrote a Python tool that found 26 issues in the trading API.
+                Published 4–6 pieces a month. Built a tool that flagged 26 trading API issues.
               </p>
             </li>
             <li>
@@ -251,19 +365,14 @@
                 <span class="org">Cipher Chain Capital</span><span class="when">2026 – now</span>
               </div>
               <div class="role">Research writer</div>
-              <p class="what">
-                Long-form research on self-custody, how DeFi exploits spread from one protocol to the next,
-                and what the CLARITY Act means for custody.
-              </p>
+              <p class="what">Research self-custody and how DeFi exploits spread.</p>
             </li>
             <li>
               <div class="top">
                 <span class="org">GEODIS Logistics</span><span class="when">Summer 2025</span>
               </div>
               <div class="role">Operations intern</div>
-              <p class="what">
-                Found two bottlenecks across three warehouse shifts, saving $34,000 a year in labor.
-              </p>
+              <p class="what">Worked with industrial engineers to save $34,000 a year.</p>
             </li>
           </ul>
           <h3>On campus</h3>
@@ -273,27 +382,19 @@
                 <span class="org">Vanderbilt Blockchain</span><span class="when">2024 – now</span>
               </div>
               <div class="role">Head of marketing</div>
-              <p class="what">
-                Brought in Coinbase, Gemini, Jupiter, and Bitcoin Park for career events, and write a weekly
-                policy newsletter for 450+ students and alumni.
-              </p>
+              <p class="what">Run events and write a weekly newsletter for 450+ readers.</p>
             </li>
             <li>
               <div class="top"><span class="org">AnchorDAO</span><span class="when">2024 – now</span></div>
               <div class="role">Research analyst, Vanderbilt chapter</div>
-              <p class="what">
-                Our student fund finished first of 17 university chapters in 2025–26, up about 52% measured
-                in ETH.
-              </p>
+              <p class="what">Our fund ranked first among 17 chapters in 2025–26.</p>
             </li>
             <li>
               <div class="top">
-                <span class="org">Stand With Crypto Alliance</span><span class="when">2025 – now</span>
+                <span class="org">Stand With Crypto Alliance</span><span class="when">2025 – Oct 2026</span>
               </div>
               <div class="role">College representative</div>
-              <p class="what">
-                Vanderbilt's link to the national network. Ran four policy events for 160+ students.
-              </p>
+              <p class="what">Ran four events for 160+ students.</p>
             </li>
           </ul>
           <button class="link" data-open="projects">Projects &amp; writing →</button>
@@ -302,15 +403,19 @@
           <ul class="rows">
             <li>
               <div class="top">
+                <span class="org"
+                  ><a href="https://vanderbiltsimulator.vercel.app/">Vanderbilt Simulator</a></span
+                ><span class="when">In progress</span>
+              </div>
+              <div class="role">My current build</div>
+            </li>
+            <li>
+              <div class="top">
                 <span class="org"><a href="https://atlaswatch.austinpliu.com/">AtlasWatch</a></span
                 ><span class="when">2026</span>
               </div>
               <div class="role">Live global survey map</div>
-              <p class="what">
-                A live world map that tracks maritime security, natural hazards, and activity in space in
-                one place, with shipping chokepoints marked and a running ticker of oil prices and seismic
-                readings.
-              </p>
+              <p class="what">Follow shipping, earthquakes, and satellites on one live map.</p>
             </li>
             <li>
               <div class="top">
@@ -319,11 +424,7 @@
                 ><span class="when">2026</span>
               </div>
               <div class="role">Research tool for DeFi protocols and tokens</div>
-              <p class="what">
-                Tracks TVL, fees, revenue, stablecoins, governance votes and upcoming catalysts for the
-                protocols I follow, refreshed every six hours from free public sources, with every number
-                linked to where it came from.
-              </p>
+              <p class="what">Compare protocol fees, revenue, stablecoins, and governance votes.</p>
             </li>
             <li>
               <div class="top">
@@ -331,10 +432,7 @@
                 ><span class="when">2025 – now</span>
               </div>
               <div class="role">Independent writing, published through Coinmonks</div>
-              <p class="what">
-                20+ articles on tokenized real-world assets, custody design, oracles, privacy protocols,
-                prediction markets, and Bitcoin's drawdown cycles.
-              </p>
+              <p class="what">20+ articles on custody, oracles, prediction markets, and more.</p>
             </li>
           </ul>
           <button class="link" data-open="work">← Résumé</button>
@@ -378,43 +476,42 @@
           <p>My live world map brings shipping routes, earthquakes, and events in space into one view.</p>
           <a class="link" href="https://atlaswatch.austinpliu.com/">Open AtlasWatch ↗</a>
         </section>
-        <section id="race" data-heading="Lights out">
-          <p>Wait for all five red lights to go out, then tap the button as fast as you can.</p>
-          <div id="circuits">
-            <!-- Baku and Suzuka outlines from bacinger/f1-circuits (MIT), retained from the original site. -->
-            <figure>
-              <svg
-                viewBox="-2 -2 104.0 77.6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.116"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M93.5 18.1L97.9 16.2L99.4 15.5L99.6 15.3L99.8 15.2L99.9 14.9L100.0 14.7L100.0 14.5L100.0 14.2L99.9 13.9L99.5 12.9L98.3 10.4L97.5 8.7L96.3 5.9L95.5 4.1L94.2 1.2L93.7 0.2L93.5 0.1L93.4 0.0L93.1 0.0L91.6 0.5L87.4 2.2L84.3 3.5L79.2 5.4L75.1 7.2L68.1 10.3L63.8 12.3L57.7 15.1L55.5 16.1L55.0 16.4L54.8 16.7L54.7 17.3L55.4 19.4L57.7 24.8L58.4 26.8L58.4 27.2L57.9 27.5L56.3 28.2L54.8 28.9L51.8 30.2L50.1 31.0L48.0 32.3L46.9 32.9L45.8 33.7L45.2 34.1L44.7 34.7L44.5 35.2L44.5 35.8L44.7 36.3L45.0 37.1L45.0 37.5L44.9 37.8L44.8 38.1L44.4 38.5L42.9 39.6L39.0 42.6L36.7 44.3L34.0 46.4L32.7 47.4L31.5 48.3L31.0 48.7L30.6 49.0L30.3 49.1L30.0 49.1L29.8 49.0L29.5 48.6L28.9 47.1L27.4 42.7L26.8 41.1L26.5 40.4L26.4 40.1L26.1 40.0L25.9 40.0L25.5 40.2L25.2 40.1L24.7 39.8L24.5 39.7L24.1 39.5L23.7 39.4L22.9 39.5L22.5 39.5L22.1 39.4L21.9 39.3L21.7 39.2L21.6 39.0L21.4 38.5L21.3 38.1L21.0 37.2L20.8 36.8L20.6 36.4L20.3 36.3L19.9 36.3L19.2 36.5L17.4 37.1L16.3 37.6L14.8 38.2L13.1 39.0L9.6 40.6L7.6 41.7L5.0 43.2L4.0 43.9L3.3 44.3L3.0 44.8L2.6 45.5L2.3 46.5L1.6 48.8L1.1 50.5L0.3 53.3L0.0 54.4L0.0 55.0L0.1 57.1L0.4 62.9L0.5 65.0L0.5 65.5L0.5 65.8L0.7 66.1L2.7 67.2L8.6 70.3L10.8 71.5L11.9 72.0L12.6 72.3L13.7 72.9L14.4 73.2L15.2 73.5L15.6 73.6L16.0 73.5L16.2 73.3L16.6 72.7L17.0 72.0L17.8 70.6L18.3 69.6L19.1 68.1L19.7 67.1L20.4 65.6L20.8 65.0L21.0 64.7L22.4 63.4L26.7 59.5L28.3 58.0L28.9 57.5L29.2 57.0L29.6 56.1L29.9 54.9L30.4 52.0L30.6 50.8L30.7 50.2L30.9 49.8L31.2 49.3L31.6 48.9L32.3 48.4L34.5 46.7L40.3 42.3L42.5 40.5L43.6 39.7L44.2 39.4L44.8 39.0L45.7 38.6L47.6 37.7L49.6 36.8L53.7 35.1L56.4 33.9L60.3 32.2L62.9 31.1L66.8 29.4L69.2 28.4L72.2 27.1L75.5 25.7L82.3 22.8L86.1 21.2L90.5 19.3Z"
-                />
-              </svg>
-              <figcaption>Baku</figcaption>
-            </figure>
-            <figure>
-              <svg
-                viewBox="-2 -2 104 57.4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.116"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M85.4 28.5L91.6 35.9L98.8 44.8L99.4 45.7L99.8 46.7L100.0 47.6L100.0 48.4L99.9 49.1L99.0 51.7L98.6 52.4L98.1 52.9L97.6 53.2L96.7 53.4L95.9 53.4L95.0 53.1L94.2 52.4L93.4 51.2L89.1 44.6L88.3 43.9L87.6 43.7L86.6 43.5L84.4 43.5L83.2 43.2L82.5 42.7L81.9 41.9L81.6 41.2L80.6 37.5L80.2 36.5L79.5 35.7L78.8 35.1L77.8 34.7L76.8 34.5L74.2 34.4L73.1 34.2L72.3 33.8L71.4 33.2L70.8 32.3L70.4 31.4L70.3 30.5L70.3 29.7L70.4 29.0L71.7 25.5L71.9 24.8L71.9 23.9L71.8 23.3L71.4 22.4L70.9 21.7L70.0 21.0L68.8 20.4L67.5 19.7L66.3 19.2L65.4 19.0L64.1 18.8L62.7 18.7L61.6 18.8L60.7 19.0L59.9 19.3L58.7 19.9L57.5 20.5L56.0 21.7L54.9 22.9L50.2 28.6L50.0 28.9L49.2 29.1L42.4 29.7L41.9 29.7L41.5 29.3L41.3 28.8L41.2 28.3L40.2 24.1L38.8 16.0L38.5 14.5L38.4 13.8L38.5 13.0L38.7 12.2L39.0 11.4L39.3 10.6L40.4 8.0L40.6 7.6L40.5 7.3L40.3 7.0L39.9 6.7L39.5 6.6L39.1 6.6L38.6 6.9L38.3 7.5L36.6 10.2L35.3 12.3L34.5 13.6L33.8 14.4L33.2 14.9L32.1 15.8L31.0 16.4L29.9 16.7L27.8 17.0L25.9 17.1L24.5 17.0L22.8 16.6L20.9 16.1L18.8 15.3L17.5 14.7L16.4 14.0L15.3 13.2L14.2 12.2L13.0 10.9L12.2 9.7L11.5 8.5L9.8 3.9L8.9 2.0L8.4 1.2L7.8 0.6L7.0 0.2L6.0 0.0L4.8 0.0L3.7 0.2L2.6 0.4L1.6 0.9L0.7 1.5L0.2 2.3L0.0 3.1L0.1 4.2L0.3 4.9L0.6 5.7L1.2 6.3L2.4 7.4L3.8 8.6L5.2 9.8L7.0 11.2L9.0 12.6L11.1 13.9L13.4 15.0L15.5 16.1L17.7 16.9L21.1 18.1L25.0 19.6L29.6 21.2L34.2 22.6L37.4 23.7L41.5 25.3L42.4 25.5L43.3 25.6L44.3 25.4L45.3 25.1L47.0 24.4L48.6 23.7L50.0 22.8L51.4 21.7L53.9 19.3L57.5 16.0L58.5 15.2L59.2 14.7L59.8 14.3L60.3 14.0L60.5 14.0L60.9 14.1L61.7 14.8L62.2 15.3L62.7 15.4L63.1 15.4L63.7 15.0L64.5 14.2L65.5 13.5L66.6 13.1L67.9 13.0L69.1 13.0L70.4 13.3L71.7 13.8L72.8 14.3L74.2 15.3L75.4 16.4L76.7 17.9L85.4 28.5Z"
-                />
-              </svg>
-              <figcaption>Suzuka</figcaption>
-            </figure>
+        <section id="destinations" data-heading="Window view">
+          <div class="chooser">
+            <button id="shuffle" aria-pressed="false">Shuffle every 30s</button
+            ><button id="surprise">Random view</button>
           </div>
+          <div id="places"></div>
+        </section>
+        <section id="library" data-heading="Bookshelf"><div id="books"></div></section>
+        <section id="doodle" data-heading="Sketchbook">
+          <div id="tools">
+            <button aria-label="Ink" data-ink="#1e334a"></button
+            ><button aria-label="Blue" data-ink="#325db3"></button
+            ><button aria-label="Red" data-ink="#c94631"></button
+            ><button aria-label="Green" data-ink="#1b7454"></button> <button id="erase">Eraser</button
+            ><button id="undo">Undo</button><button id="clear">Clear</button>
+          </div>
+          <canvas
+            id="drawing"
+            aria-label="Draw with a mouse, stylus or finger"
+            width="1200"
+            height="460"
+          ></canvas>
+          <p id="saved" role="status">Draw here to leave a sketch on the desk.</p>
+        </section>
+        <section id="cube" data-heading="Puzzle cube">
+          <div class="turntable"><div class="model"></div></div>
+          <p>Drag to look around. Tap a face to turn it clockwise, or use the controls below.</p>
+          <div id="moves"></div>
+          <div class="chooser">
+            <button id="scramble">Scramble</button><button id="unturn">Undo</button
+            ><button id="solve">Reset</button><span id="count" role="status"></span>
+          </div>
+        </section>
+        <section id="race" data-heading="Lights out">
+          <div class="gridline"><strong>F1</strong> STARTING GRID <i></i></div>
+          <p>Wait for all five red lights to go out. Tap to launch.</p>
           <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
           <button class="game" id="start">Start</button>
           <p id="result" role="status"></p>

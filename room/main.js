@@ -13,6 +13,11 @@ const label = (id, text) => $(id).setAttribute("aria-label", text);
 
 function setMotion(reduce) {
   document.body.classList.toggle("reduce", reduce);
+  if (reduce)
+    room
+      .getAnimations({ subtree: true })
+      .filter((a) => !a.animationName)
+      .forEach((a) => a.finish());
   $("motion").setAttribute("aria-pressed", reduce);
   if (reduce) document.querySelectorAll(".petal").forEach((p) => p.remove());
 }
@@ -40,6 +45,7 @@ view.addEventListener("wheel", (event) => {
 let active;
 function openPanel(id) {
   active = id;
+  dialog.dataset.page = id;
   const section = $(id);
   for (const page of dialog.querySelectorAll("section")) page.hidden = page !== section;
   $("panelTitle").textContent = section.dataset.heading;
@@ -48,6 +54,7 @@ function openPanel(id) {
   $("closePanel").focus({ preventScroll: true });
   if (id === "photos") showPhoto(0);
   if (id === "rally") resetVolley();
+  if (id === "race") $("result").textContent = "";
 }
 for (const button of document.querySelectorAll("[data-open]")) {
   button.onclick = () => openPanel(button.dataset.open);
@@ -61,7 +68,6 @@ dialog.onclose = () => {
   resetRace();
   cancelAnimationFrame(frame);
 };
-$("print").onclick = () => window.print();
 
 // Photo album. Load the current photo and its neighbors on demand.
 let photo = 0,
@@ -87,6 +93,11 @@ $("film").ontouchend = (e) => {
   if (Math.abs(delta) > 42) showPhoto(delta < 0 ? 1 : -1);
 };
 document.addEventListener("keydown", (e) => {
+  if (active === "doodle" && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    $("undo").click();
+    return;
+  }
   if (active === "photos" && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
     e.preventDefault();
     showPhoto(e.key === "ArrowRight" ? 1 : -1);
@@ -115,6 +126,7 @@ function musicState(playing) {
   document.body.classList.toggle("playing", playing);
   icon("music", playing ? "pause" : "play");
   label("music", playing ? "Pause music" : "Play music");
+  label("headphones", playing ? "Pause music" : "Play music");
   label("radio", playing ? "Pause music" : "Play music");
 }
 function play() {
@@ -138,7 +150,10 @@ audio.onplaying = () => {
 audio.onpause = () => musicState(false);
 audio.onended = $("next").onclick = () => skip(1);
 $("prev").onclick = () => skip(-1);
-$("music").onclick = $("radio").onclick = () => (audio.paused ? play() : audio.pause());
+$("music").onclick =
+  $("headphones").onclick =
+  $("radio").onclick =
+    () => (audio.paused ? play() : audio.pause());
 
 let context, noise;
 function soundContext() {
@@ -226,8 +241,14 @@ function pet(source) {
     cat.textContent = cat.textContent.replace("^ᴗ^", "•ᴗ•");
   }, 1700);
 }
-$("cat").onclick = () => pet("cat");
-$("kitty").onclick = () => pet("kitty");
+$("cat").onclick = () => {
+  pet("cat");
+  if (!reduced()) scheduleCat(3200);
+};
+$("kitty").onclick = () => {
+  pet("kitty");
+  if (!reduced()) scheduleCat(1100);
+};
 let order = 0;
 $("bowl").onclick = () => {
   const phrases = [
@@ -275,8 +296,8 @@ function petal(x, y, drift, fall, time) {
   );
   move.onfinish = () => p.remove();
 }
-$("flowers").onclick = () => {
-  if (reduced()) return say("flowers", "✿  ✿  ✿");
+$("bonsai").onclick = () => {
+  if (reduced()) return say("bonsai", "✿  ✿  ✿");
   if (document.querySelectorAll(".petal").length > 45) return;
   for (let i = 0; i < 30; i++)
     petal(
@@ -404,3 +425,474 @@ $("volley").onclick = (e) => {
 window.addEventListener("resize", () => {
   if (active === "rally") drawBall();
 });
+
+// Each 3x3 sheet is ordered from left to right. A small inset avoids seams.
+const places = [
+  "Shanghai",
+  "Beijing",
+  "Seoul",
+  "Osaka",
+  "Kyoto",
+  "Tokyo",
+  "Shenzhen",
+  "Chongqing",
+  "Chengdu",
+  "Iceland",
+  "Paris",
+  "London",
+  "Brussels",
+  "Amsterdam",
+  "Madrid",
+  "Barcelona",
+  "Valencia",
+  "Seville",
+  "Montréal",
+  "Nashville",
+  "Rancho Cucamonga",
+  "New York City",
+  "Grand Canyon",
+  "The Smokies",
+  "Yellowstone",
+  "Yosemite",
+  "Starry night",
+];
+function scene(el, index) {
+  el.classList.remove("east", "europe", "west");
+  el.classList.add(["east", "europe", "west"][Math.floor(index / 9)]);
+  const positions = [0.4, 50, 99.6];
+  el.style.backgroundPosition = positions[index % 3] + "% " + positions[Math.floor(index / 3) % 3] + "%";
+}
+let currentPlace = 5,
+  timer,
+  bag = [];
+function foldProfile(fold) {
+  $("intro").classList.toggle("folded", fold);
+  $("fold").setAttribute("aria-expanded", !fold);
+  label("fold", fold ? "Show profile" : "Fold profile");
+}
+$("fold").onclick = () => foldProfile(!$("intro").classList.contains("folded"));
+function showPlace(index) {
+  currentPlace = index;
+  const next = $("landscape").cloneNode(false);
+  scene(next, index);
+  next.classList.toggle("night", index === 26 || index === 9);
+  next.style.opacity = index === 5 ? "0" : "1";
+  const previous = $("landscape");
+  previous.removeAttribute("id");
+  previous.classList.add("departing");
+  previous.after(next);
+  const end = index === 5 ? 0 : 1;
+  const animated = end ? next : previous;
+  if (reduced()) previous.remove();
+  else
+    animated.animate([{ opacity: 1 - end }, { opacity: end }], { duration: 620 }).onfinish = () =>
+      previous.remove();
+  $("place").textContent = places[index];
+  label("window", "View from " + places[index] + ". Choose window view");
+  [...$("places").children].forEach((button, i) => button.setAttribute("aria-pressed", index === i));
+}
+function randomView() {
+  if (!bag.length) bag = places.map((_, i) => i).filter((i) => i !== currentPlace);
+  showPlace(bag.splice(Math.floor(Math.random() * bag.length), 1)[0]);
+}
+function revealScene() {
+  if (!portrait.matches) return;
+  foldProfile(true);
+  view.scrollTo({
+    left: room.clientWidth * 0.55 - view.clientWidth / 2,
+    behavior: reduced() ? "auto" : "smooth",
+  });
+}
+function shuffle(on) {
+  clearInterval(timer);
+  timer = null;
+  if (on) {
+    revealScene();
+    randomView();
+    timer = setInterval(() => {
+      if (!document.hidden && !active) randomView();
+    }, 30000);
+  }
+  for (const id of ["shuffle", "random"]) $(id).setAttribute("aria-pressed", on);
+  $("shuffle").textContent = on ? "Stop shuffle" : "Shuffle every 30s";
+  $("random").title = on ? "Stop shuffle" : "Shuffle every 30s";
+  label("random", $("random").title);
+}
+places.forEach((place, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = '<span class="preview"><span class="thumb"></span></span>';
+  b.append(place);
+  scene(b.querySelector(".thumb"), i);
+  b.setAttribute("aria-pressed", i === currentPlace);
+  b.onclick = () => {
+    shuffle(false);
+    bag = [];
+    showPlace(i);
+    dialog.close();
+    revealScene();
+  };
+  $("places").append(b);
+});
+$("random").onclick = () => shuffle(!timer);
+$("shuffle").onclick = () => {
+  shuffle(!timer);
+  dialog.close();
+};
+$("surprise").onclick = () => {
+  shuffle(false);
+  randomView();
+  dialog.close();
+  revealScene();
+};
+
+// Each book appears in the room as well as in the enlarged shelf.
+const books = [
+  ["Project Hail Mary", "Andy Weir", "#344563"],
+  ["The Martian", "Andy Weir", "#8e3823"],
+  ["The Three-Body Problem", "Liu Cixin", "#104c4c"],
+  ["Ready Player One", "Ernest Cline", "#313d48"],
+  ["The Defining Decade", "Meg Jay", "#475231"],
+  ["Antifragile", "Nassim Nicholas Taleb", "#7e332d"],
+  ["Principles", "Ray Dalio", "#a33826"],
+  ["The Art of War", "Sun Tzu", "#353357"],
+  ["Future Shock", "Alvin Toffler", "#784c22"],
+  ["Rich Dad Poor Dad", "Robert T. Kiyosaki", "#453054"],
+  ["Timefulness", "Marcia Bjornerud", "#1a4962"],
+];
+books.forEach(([name, author, color], i) => {
+  const row = document.createElement("div");
+  row.style.setProperty("--binding", color);
+  row.innerHTML = "<strong>" + name + "</strong><small>" + author + "</small>";
+  $("books").append(row);
+  if (i >= 3) {
+    const spine = document.createElement("i");
+    spine.textContent = name;
+    $("shelf").append(spine);
+  }
+});
+
+// Ambient details
+const inkLines = [];
+for (let i = 0; i < 18; i++) {
+  const indent = (i % 5) * 6 + 6;
+  const shade = ["#f99380", "#80e3da", "#89a4f2", "#dbafec", "#fbc981"][i % 5];
+  inkLines.push(
+    `<i style="margin-left:${indent}%;width:${18 + Math.random() * 44}%;background:linear-gradient(90deg,${shade} 28%,transparent 28% 34%,#e6e0fb 34% 60%,transparent 60% 65%,${shade} 65%)"></i>`,
+  );
+}
+$("code").innerHTML = inkLines.join("").repeat(2);
+for (const [left, top, width, angle] of [
+  [39, 3, 2, 20],
+  [39, 11, 1.7, 42],
+  [41, 2, 1.9, 5],
+  [51, 1, 1.8, -16],
+  [57, 1, 2, 32],
+  [82, 45, 1.8, 24],
+  [82.7, 49, 2, -8],
+  [83.6, 54, 2.2, -15],
+  [83, 59, 1.8, 14],
+  [84.3, 62.5, 2.2, -23],
+  [9.5, 7, 2.1, 22],
+  [8.2, 22, 2.4, 19],
+  [9.5, 35, 1.6, -10],
+  [85.1, 1.5, 2.2, -28],
+]) {
+  const leaf = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  leaf.innerHTML = '<use href="#leaf"/>';
+  leaf.style.cssText =
+    "left:" +
+    left +
+    "%;top:" +
+    top +
+    "%;width:" +
+    width +
+    "%;height:" +
+    width * 2.5 +
+    "%;rotate:" +
+    angle +
+    "deg;animation-delay:-" +
+    Math.random() * 8 +
+    "s;animation-duration:" +
+    (2 + Math.random() * 2.5) +
+    "s";
+  $("foliage").append(leaf);
+}
+$("mug").onclick = () => say("mug", "<(• )___  quack!");
+let catTimer,
+  perch = 0;
+const perches = [
+  [65, 36],
+  [7.2, 72],
+  [39.1, 36],
+  [81.4, 56.4],
+  [69.8, 36],
+];
+function scheduleCat(ms) {
+  clearTimeout(catTimer);
+  catTimer = setTimeout(() => {
+    if (active || document.hidden || reduced() || $("cat").matches(":focus-visible"))
+      return scheduleCat(4500);
+    const cat = $("cat");
+    const i = (perch + 1 + Math.floor(Math.random() * (perches.length - 1))) % perches.length;
+    function move() {
+      perch = i;
+      cat.style.left = perches[i][0] + "%";
+      cat.style.top = perches[i][1] + "%";
+      if (!reduced())
+        cat.animate(
+          [
+            { transform: "translateY(24%) scale(.3)", opacity: 0 },
+            { transform: "translateY(-8%) scale(1.03)", opacity: 1 },
+            { transform: "none" },
+          ],
+          { duration: 420 },
+        );
+      scheduleCat(15000 + Math.random() * 18000);
+    }
+    cat.animate(
+      [
+        { transform: "none", opacity: 1 },
+        { transform: "translateY(-7%)", opacity: 1 },
+        { transform: "translateY(25%) scale(.4)", opacity: 0 },
+      ],
+      { duration: 320 },
+    ).onfinish = move;
+  }, ms);
+}
+scheduleCat(22000);
+
+// Stroke history is saved locally, including eraser strokes. Mirror it on the desk.
+const pad = $("drawing"),
+  paper = document.querySelector("#notebook canvas");
+const ctx = pad.getContext("2d"),
+  mini = paper.getContext("2d");
+const storageKey = "austin.sketch.v1";
+let strokes = [],
+  pen,
+  stroke,
+  pointer;
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey));
+  if (Array.isArray(stored)) strokes = stored;
+} catch {}
+function renderSegment(line, from, to) {
+  ctx.globalCompositeOperation = line.color ? "source-over" : "destination-out";
+  ctx.lineWidth = line.color ? 5 : 38;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = line.color || "#000";
+  ctx.beginPath();
+  ctx.moveTo(...from);
+  ctx.lineTo(to[0] + 0.01, to[1]);
+  ctx.stroke();
+}
+function mirror() {
+  mini.clearRect(0, 0, paper.width, paper.height);
+  mini.drawImage(pad, 0, 0);
+}
+function redraw() {
+  ctx.clearRect(0, 0, pad.width, pad.height);
+  for (const line of strokes)
+    line.points.forEach((p, i) => renderSegment(line, line.points[i - 1] || p, p));
+  mirror();
+}
+function persist() {
+  mirror();
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(strokes));
+    $("saved").textContent = "Saved on this device.";
+  } catch {
+    $("saved").textContent = "Sketch available until this page closes.";
+  }
+}
+const tools = [...document.querySelectorAll("[data-ink],#erase")];
+for (const tool of tools) {
+  if (tool.dataset.ink) tool.style.background = tool.dataset.ink;
+  tool.onclick = () => {
+    pen = tool.dataset.ink || null;
+    tools.forEach((t) => t.setAttribute("aria-pressed", t === tool));
+  };
+}
+tools[0].click();
+redraw();
+let cleared;
+$("clear").onclick = () => {
+  if (strokes.length) {
+    cleared = strokes;
+    strokes = [];
+    redraw();
+    persist();
+  }
+};
+$("undo").onclick = () => {
+  if (strokes.length) strokes.pop();
+  else if (cleared) {
+    strokes = cleared;
+    cleared = null;
+  }
+  redraw();
+  persist();
+};
+function point(e) {
+  const r = pad.getBoundingClientRect();
+  return [
+    Math.round(((e.clientX - r.left) * pad.width) / r.width),
+    Math.round(((e.clientY - r.top) * pad.height) / r.height),
+  ];
+}
+pad.onpointerdown = (e) => {
+  if (e.button !== 0 || stroke) return;
+  pad.setPointerCapture(e.pointerId);
+  pointer = e.pointerId;
+  const p = point(e);
+  stroke = { points: [p], color: pen };
+  strokes.push(stroke);
+  renderSegment(stroke, p, p);
+};
+pad.onpointermove = (e) => {
+  if (!stroke || e.pointerId !== pointer) return;
+  const p = point(e);
+  renderSegment(stroke, stroke.points.at(-1), p);
+  stroke.points.push(p);
+};
+pad.onlostpointercapture = (e) => {
+  if (e.pointerId === pointer) {
+    stroke = null;
+    persist();
+  }
+};
+
+// Cube stickers have an integer position and outward normal. A move rotates one layer.
+const faces = {
+  F: [[0, 0, 1], [1, 0, 0], [0, -1, 0], "rotateY(0deg)", "#368f59", "Front"],
+  R: [[1, 0, 0], [0, 0, -1], [0, -1, 0], "rotateY(90deg)", "#e14228", "Right"],
+  U: [[0, 1, 0], [1, 0, 0], [0, 0, 1], "rotateX(90deg)", "#fff2cb", "Up"],
+  B: [[0, 0, -1], [-1, 0, 0], [0, -1, 0], "rotateY(180deg)", "#2864ac", "Back"],
+  L: [[-1, 0, 0], [0, 0, 1], [0, -1, 0], "rotateY(-90deg)", "#ed822b", "Left"],
+  D: [[0, -1, 0], [1, 0, 0], [0, 0, -1], "rotateX(-90deg)", "#ffce32", "Down"],
+};
+const dot = (v, w) => v.reduce((n, k, i) => n + k * w[i], 0);
+function rotate(v, axis, dir) {
+  return axis.map(
+    (a, i) =>
+      a * dot(v, axis) + dir * (axis[(i + 1) % 3] * v[(i + 2) % 3] - axis[(i + 2) % 3] * v[(i + 1) % 3]),
+  );
+}
+const models = [...document.querySelectorAll(".model")];
+let stickers = [],
+  historyMoves = [];
+function makeCube() {
+  stickers = [];
+  historyMoves = [];
+  for (const model of models) model.replaceChildren();
+  for (const [name, [normal, right, down, transform, color]] of Object.entries(faces)) {
+    for (const model of models) {
+      const side = document.createElement("div");
+      side.className = "side";
+      side.dataset.face = name;
+      side.style.transform = transform + " translateZ(var(--depth))";
+      side.innerHTML = "<i></i>".repeat(9);
+      model.append(side);
+    }
+    for (let j = 0; j < 9; j++)
+      stickers.push({
+        normal,
+        pos: normal.map((a, i) => a + ((j % 3) - 1) * right[i] + (Math.floor(j / 3) - 1) * down[i]),
+        color,
+      });
+  }
+}
+function twist(name, dir, save = true) {
+  const axis = faces[name][0];
+  for (const s of stickers)
+    if (dot(s.pos, axis) === 1) {
+      s.pos = rotate(s.pos, axis, dir);
+      s.normal = rotate(s.normal, axis, dir);
+    }
+  if (save) historyMoves.push([name, dir]);
+}
+function paintCube() {
+  let solved = true;
+  for (const [name, [axis, right, down]] of Object.entries(faces)) {
+    const group = stickers.filter((s) => dot(s.normal, axis) === 1);
+    if (!group.every((s) => s.color === group[0].color)) solved = false;
+    for (const model of models) {
+      const side = model.querySelector('[data-face="' + name + '"]');
+      for (const s of group)
+        side.children[4 + dot(s.pos, right) + 3 * dot(s.pos, down)].style.backgroundColor = s.color;
+    }
+  }
+  $("count").textContent = solved
+    ? "Solved!"
+    : historyMoves.length + (historyMoves.length === 1 ? " move" : " moves");
+  $("unturn").disabled = !historyMoves.length;
+}
+function playMove(name, dir) {
+  twist(name, dir);
+  paintCube();
+  if (!reduced()) {
+    const side = models[1].querySelector('[data-face="' + name + '"]');
+    const turn = side.style.transform;
+    side.animate(
+      [{ transform: turn + " rotateZ(" + 90 * dir + "deg)" }, { transform: turn + " rotateZ(0deg)" }],
+      { duration: 180 },
+    );
+  }
+}
+function scramble() {
+  makeCube();
+  for (let i = 0; i < 20; i++)
+    twist(Object.keys(faces)[Math.floor(Math.random() * 6)], Math.random() < 0.5 ? -1 : 1, false);
+  paintCube();
+}
+$("scramble").onclick = scramble;
+$("solve").onclick = () => {
+  makeCube();
+  paintCube();
+};
+$("unturn").onclick = () => {
+  const move = historyMoves.pop();
+  if (move) {
+    twist(move[0], -move[1], false);
+    paintCube();
+  }
+};
+for (const dir of [-1, 1])
+  for (const name of Object.keys(faces)) {
+    const button = document.createElement("button");
+    button.textContent = name + (dir === 1 ? "′" : "");
+    button.title = faces[name][5] + (dir === 1 ? " counterclockwise" : " clockwise");
+    button.setAttribute("aria-label", button.title);
+    button.onclick = () => playMove(name, dir);
+    $("moves").append(button);
+  }
+let yaw = -34,
+  pitch = -24,
+  drag;
+const table = document.querySelector(".turntable");
+table.onpointerdown = (e) => {
+  if (drag) return;
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    yaw,
+    pitch,
+    face: e.target.closest(".side")?.dataset.face,
+  };
+  table.setPointerCapture(e.pointerId);
+};
+table.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 5) drag.face = null;
+  yaw = drag.yaw + dx * 0.7;
+  pitch = drag.pitch - dy * 0.7;
+  models[1].style.transform = "rotateX(" + pitch + "deg) rotateY(" + yaw + "deg)";
+};
+table.onpointerup = (e) => {
+  if (drag?.id === e.pointerId && drag.face) playMove(drag.face, -1);
+  drag = null;
+};
+table.onpointercancel = () => (drag = null);
+scramble();
