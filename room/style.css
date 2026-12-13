@@ -584,10 +584,12 @@ nav a:hover {
 .petal {
   width: 0.85cqw;
   min-width: 8px;
-  aspect-ratio: 1.7;
-  border-radius: 95% 0;
-  background: #ffabba;
-  box-shadow: inset 2px -2px 2px #ffe1eb;
+  aspect-ratio: 1.42;
+  border-radius: 60% 50% 65% 10%;
+  clip-path: polygon(0 0, 100% 0, 83% 36%, 100% 33%, 100% 100%, 0 100%);
+  background: linear-gradient(35deg, #f2838e, #ffd0c4 62%, #fff1db);
+  border: 1px solid #a14b5b88;
+  z-index: 2;
 }
 dialog {
   background: transparent;
@@ -782,7 +784,7 @@ p.what {
   isolation: isolate;
   background:
     linear-gradient(#fbf4e529, #e9cce856 92%, #80556e 92%, #a27889 95%),
-    url(morning.webp) 61% 20% / 280% auto;
+    url(morning.webp?v=6) 61% 20% / 280% auto;
   overflow: hidden;
   border-radius: 8px;
 }
@@ -1231,16 +1233,16 @@ nav a:hover,
   background-repeat: no-repeat;
 }
 .east {
-  --dusk-view: url(east.webp);
-  --day-view: url(east-day.webp);
+  --dusk-view: url(east.webp?v=6);
+  --day-view: url(east-day.webp?v=6);
 }
 .europe {
-  --dusk-view: url(europe.webp);
-  --day-view: url(europe-day.webp);
+  --dusk-view: url(europe.webp?v=6);
+  --day-view: url(europe-day.webp?v=6);
 }
 .west {
-  --dusk-view: url(west.webp);
-  --day-view: url(west-day.webp);
+  --dusk-view: url(west.webp?v=6);
+  --day-view: url(west-day.webp?v=6);
 }
 :is(#landscape, .departing)::before {
   content: "";

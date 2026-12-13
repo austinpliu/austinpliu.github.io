@@ -298,18 +298,19 @@ function petal(x, y, drift, fall, time) {
   p.style.left = x + "%";
   p.style.top = y + "%";
   room.append(p);
-  const move = p.animate(
-    [
-      { transform: "rotate(0deg)", opacity: 0 },
-      {
-        transform: "translate(" + drift * 0.5 + "px," + fall * 0.22 + "px) rotate(140deg)",
-        opacity: 0.95,
-        offset: 0.38,
-      },
-      { transform: "translate(" + drift + "px," + fall + "px) rotate(490deg)", opacity: 0 },
-    ],
-    time,
-  );
+  // Flutter sideways while a petal turns edge-on and opens again.
+  const sway = room.clientWidth * (Math.random() * 0.014 + 0.009);
+  const frames = Array.from({ length: 21 }, (_, i) => {
+    const t = i / 20;
+    const angle = t * Math.PI * 3;
+    const dx = drift * t + sway * Math.sin(angle);
+    const dy = fall * (t * 0.7 + t * t * 0.3);
+    return {
+      transform: `translate(${dx}px, ${dy}px) rotate(${t * 310 + 50 * Math.sin(angle)}deg) scaleY(${0.62 + 0.38 * Math.cos(2 * angle)})`,
+      opacity: Math.min(1, t * 9, (1 - t) * 5),
+    };
+  });
+  const move = p.animate(frames, time);
   move.onfinish = () => p.remove();
 }
 $("bonsai").onclick = () => {
@@ -324,16 +325,24 @@ $("bonsai").onclick = () => {
       1600 + Math.random() * 2200,
     );
 };
+// Blossom positions on the painted branches and the open window.
+const breezes = [
+  [14.6, 5.8, 22, 61],
+  [81.6, 47.5, -12, 38],
+  [41, 5.5, 19, 43],
+];
+let breeze = 0;
 setInterval(() => {
   if (document.hidden || reduced() || active || document.body.classList.contains("rainy")) return;
+  const [x, y, dx, dy] = breezes[breeze++ % breezes.length];
   petal(
-    42 + Math.random() * 3,
-    10 + Math.random() * 11,
-    room.clientWidth * (0.05 + Math.random() * 0.15),
-    room.clientHeight * 0.33,
+    x,
+    y,
+    (room.clientWidth * (dx + Math.random() * 6 - 3)) / 100,
+    (room.clientHeight * dy) / 100,
     5200 + Math.random() * 3100,
   );
-}, 1900);
+}, 2100);
 
 // Five-light reaction timer.
 const lights = [...$("lights").children];
@@ -642,12 +651,12 @@ for (const [left, top, width, angle] of [
   [41, 2, 1.9, 5],
   [51, 1, 1.8, -16],
   [57, 1, 2, 32],
-  [82, 45, 1.8, 24],
+  [83.1, 44.6, 1.45, 14],
   [82.2, 49, 2, -8],
   [83.6, 54, 2.2, -15],
   [83, 59, 1.8, 14],
   [84.3, 62.5, 2.2, -23],
-  [9.5, 7, 2.1, 22],
+  [8.6, 8.7, 1.9, 19],
   [8.2, 22, 2.4, 19],
   [9.5, 35, 1.6, -10],
   [85.1, 1.5, 2.2, -28],
