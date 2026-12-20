@@ -4,16 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Austin Liu</title>
-    <meta name="theme-color" content="#332640" />
+    <meta name="theme-color" content="#0d100f" />
     <meta
       name="description"
       content="Austin Liu studies economics and political science at Vanderbilt and likes crypto markets and Defi. Explore his work, projects and photos."
     />
     <link rel="icon" href="room/seal.svg" />
-    <link rel="preload" as="image" href="room/dusk.webp?v=6" />
-    <link rel="preload" as="image" href="room/east.webp?v=6" />
-    <link rel="stylesheet" href="room/style.css?v=6" />
-    <script defer src="room/main.js?v=6"></script>
+    <link rel="stylesheet" href="garden.css" />
+    <script defer src="garden.js"></script>
+    <script defer src="scenes.js"></script>
   </head>
   <body>
     <svg
@@ -42,271 +41,67 @@
       <symbol id="x-logo" viewBox="0 0 24 24">
         <path d="M3 3h5l13 18h-5zM3 21l7.5-8.2M21 3l-7.6 8.2" stroke-width="2" />
       </symbol>
-      <symbol id="pin" viewBox="0 0 24 24">
-        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
-        <circle cx="12" cy="10" r="2.8" />
-      </symbol>
-      <symbol id="file" viewBox="0 0 24 24">
-        <path d="M5 2H15L20 7V22H5Z M14 2V8H20 M9 12H16M9 16H15" />
-      </symbol>
-      <symbol id="sun" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4.4" />
-        <path
-          d="M12 1v2.5M12 20.5V23M1 12h2.5M20.5 12H23M4.3 4.3 6 6M18 18l1.7 1.7M4.3 19.7 6 18M18 6l1.7-1.7"
-        />
-      </symbol>
-      <symbol id="moon" viewBox="0 0 24 24">
-        <path d="M20.8 14A9 9 0 0 1 10 3.2a9 9 0 1 0 10.8 10.8Z" />
-        <path d="M17 3v6m-3-3h6" />
-      </symbol>
-      <symbol id="rain" viewBox="0 0 24 24">
-        <path
-          d="M6 15a4.5 4.5 0 0 1 .5-9 6.2 6.2 0 0 1 11.6 2A3.6 3.6 0 0 1 19 15H6M8 18l-1 2m6-2-1.5 3m6-3-1 2"
-        />
-      </symbol>
-      <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h11" /></symbol>
       <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
       <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor" /></symbol>
       <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4" /></symbol>
-      <symbol id="skip" viewBox="0 0 24 24">
-        <path d="M5 5v14l11-7Z" fill="currentColor" />
-        <path d="M19 5v14" stroke-width="2.5" />
-      </symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M14 5l7 7-7 7" /></symbol>
-      <symbol id="leaf" viewBox="0 0 40 60">
-        <path
-          fill="#535418"
-          stroke="#171817"
-          d="M20 7C5-3-2 14 4 28Q6 39 22 57C20 43 45 28 37 11Q31-1 20 7Z"
-        />
-        <path
-          fill="#ac9621"
-          d="M20 7Q26 25 21 54Q19 29 20 7M21 20Q31 17 36 11Q29 21 21 22M21 32Q28 29 35 21Q31 31 21 34M21 23Q11 17 5 16Q10 21 21 25M22 39Q11 30 6 29Q11 35 22 41"
-        />
-      </symbol>
     </svg>
-    <main>
-      <div id="view" tabindex="-1">
-        <div id="room">
-          <img
-            class="scene"
-            src="room/dusk.webp?v=6"
-            alt="A maple desk by a window, framed by teal curtains, ivy and pink cherry blossoms."
-            fetchpriority="high"
-            draggable="false"
-          />
-          <img
-            class="scene"
-            id="day"
-            src="room/morning.webp?v=6"
-            alt=""
-            fetchpriority="low"
-            draggable="false"
-          />
-          <div class="pane" aria-hidden="true">
-            <div id="landscape" class="east" style="background-position: 99.6% 50%"></div>
-            <div id="weather"></div>
-          </div>
-          <div id="foliage" aria-hidden="true"></div>
-          <button id="window" data-open="destinations" aria-label="Choose window view"></button>
-          <div id="location" class="glass">
-            <button data-open="destinations" aria-label="Choose destination">
-              <svg><use href="#pin" /></svg><span id="place">Tokyo</span
-              ><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" /></svg></button
-            ><button id="random" aria-label="Shuffle every 30s" aria-pressed="false">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3" />
-              </svg>
-            </button>
-          </div>
-          <div class="glow"></div>
-          <header id="intro">
-            <div class="sheet">
-              <h1>Austin Liu<img src="room/seal.svg" alt="刘" lang="zh" /></h1>
-              <p>Economics &amp; political science at Vanderbilt. I like crypto markets and Defi.</p>
-              <p class="building">
-                Building <a href="https://vanderbiltsimulator.vercel.app/">Vanderbilt Simulator ↗</a>
-              </p>
-              <div class="contact">
-                <button id="resume" data-open="work">
-                  <svg><use href="#file" /></svg>Resume
-                </button>
-                <nav aria-label="Contact and profiles">
-                  <a
-                    href="mailto:austinliu06@gmail.com"
-                    aria-label="Email Austin"
-                    data-hint="austinliu06@gmail.com"
-                    ><svg><use href="#mail" /></svg
-                  ></a>
-                  <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" data-hint="LinkedIn"
-                    ><svg><use href="#linkedin" /></svg
-                  ></a>
-                  <a href="https://github.com/austinpliu" aria-label="GitHub" data-hint="GitHub"
-                    ><svg><use href="#github" /></svg
-                  ></a>
-                  <a
-                    href="https://x.com/thataustinliu"
-                    data-hint="X · @thataustinliu"
-                    aria-label="X, @thataustinliu"
-                    ><svg><use href="#x-logo" /></svg
-                  ></a>
-                  <a class="writing" href="https://medium.com/@austinpliu">Medium</a>
-                </nav>
-              </div>
-              <div id="kitty" aria-hidden="true">
-                <pre>
- /\_/\
-( •ᴗ• )
- /   づ</pre>
-              </div>
-            </div>
-            <button id="fold" aria-label="Fold profile" aria-expanded="true">
-              <svg viewBox="0 0 16 16"><path d="m3 10 5-5 5 5" /></svg>
-            </button>
-          </header>
-          <button class="object" id="notebook" data-open="doodle" aria-label="Doodle">
-            <canvas width="1200" height="460" aria-hidden="true"></canvas>
-          </button>
-          <button class="object" id="laptop" data-open="projects" aria-label="Projects &amp; writing">
-            <div class="screen" aria-hidden="true">
-              <div id="code"></div>
-              <div id="robot"><i></i></div>
-              <b>Projects ↗</b>
-            </div>
-          </button>
-          <button class="object" id="camera" data-open="photos" aria-label="Photos"></button>
-          <button class="object" id="stack" data-open="library" aria-label="Reading list"></button>
-          <button class="object" id="shelf" data-open="library" aria-label="Bookshelf"></button>
-          <button class="object" id="puzzle" data-open="cube" aria-label="Twist the cube">
-            <span class="cast" aria-hidden="true"></span>
-            <div class="model"></div>
-          </button>
-          <button class="object" id="headphones" aria-label="Play music"></button>
-          <button class="object" id="mug" aria-label="Duck mug"></button>
-          <button class="object" id="cat" aria-label="Pet the cat">
-            <svg viewBox="0 0 138 160" aria-hidden="true" class="tabby">
-              <defs>
-                <linearGradient id="ginger" x1="0" y1="0" x2=".92" y2=".6">
-                  <stop stop-color="#ffde9e" />
-                  <stop offset=".4" stop-color="#ec9552" />
-                  <stop offset="1" stop-color="#ae4f2b" />
-                </linearGradient>
-                <linearGradient id="bib">
-                  <stop stop-color="#fff1c8" />
-                  <stop offset="1" stop-color="#e5b18c" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="72" cy="151" rx="62" ry="7" fill="#311521" opacity=".55" stroke="none" />
-              <g stroke="#462536" stroke-width="1.6" fill="url(#ginger)">
-                <g class="tail">
-                  <path d="M87 135q39 8 32-26c-4-18 15-23 17-2 4 39-12 50-54 45Z" />
-                  <path
-                    d="M113 149l-7-12 6-3 7 12M127 139l-12-9 3-5 12 6M134 118l-14-1v-5l15-1"
-                    fill="#8b4026"
-                    stroke="none"
-                  />
-                  <path d="M119 107q-1-19 11-12 5 2 6 13-7-4-17-1Z" fill="url(#bib)" stroke="none" />
-                </g>
-                <path
-                  d="M26 60Q13 88 28 111L25 139Q2 152 28 153L89 152Q110 149 103 121C88 74 75 67 68 57Z"
-                />
-                <path
-                  d="M26 64Q18 85 27 100L24 103 32 110 30 136Q11 148 21 151L43 149 60 104 54 65"
-                  fill="url(#bib)"
-                  stroke="none"
-                />
-                <path
-                  d="M71 68L59 89Q71 82 77 75M83 84L70 99Q82 95 88 90M91 96L79 106Q90 105 97 108"
-                  fill="#9e4223"
-                  stroke="none"
-                />
-                <path
-                  d="M61 101C49 117 64 138 52 142L47 149Q30 155 34 144L39 138 38 106"
-                  fill="url(#bib)"
-                />
-                <path d="M92 118C80 95 55 106 64 137Q48 138 49 149L91 148" />
-                <path d="M64 139Q52 139 50 148H67L75 144Z" fill="#fce9c0" stroke="none" />
-                <path d="M102 126L88 124 102 120M103 139L87 134 102 132" fill="#8d3b22" stroke="none" />
-                <path d="M22 68Q48 84 72 67L74 74Q44 88 22 74Z" fill="#8a2023" />
-                <circle cx="34" cy="81" r="5" fill="#f8bb43" />
-                <g class="head">
-                  <path
-                    d="M14 31L14 7Q15 2 35 19Q49 14 62 19L82 5Q86 4 81 36C92 65 63 74 44 74Q5 72 12 49L9 48Z"
-                  />
-                  <path fill="#dd8172" d="M17 27L17 11 29 21ZM68 21L80 11 77 29Z" />
-                  <path
-                    fill="url(#bib)"
-                    stroke="none"
-                    d="M14 51Q27 55 38 42Q42 36 46 43Q48 55 80 54C73 81 10 77 14 51Z"
-                  />
-                  <path
-                    fill="#9f4525"
-                    stroke="none"
-                    d="M32 19L37 31 37 18M42 17L46 34 51 17M54 18L54 29 60 19 M82 40L69 44 83 47M81 49L66 51 79 55M12 37L21 43 11 42"
-                  />
-                  <g class="eyes" fill="#211827" stroke="none">
-                    <ellipse cx="28" cy="44" rx="4" ry="5" />
-                    <ellipse cx="58" cy="44" rx="4" ry="5" />
-                    <circle cx="27" cy="42" r="1.45" fill="white" />
-                    <circle cx="57" cy="42" r="1.45" fill="white" />
-                  </g>
-                  <path d="M40 51L43 54 46 51Z" fill="#cc6950" />
-                  <path
-                    d="M43 54q-2 6-7 3m7-3q2 6 7 3M23 53L2 50M24 57L3 60M63 54L88 50M62 57L88 61"
-                    stroke-width="1.15"
-                    fill="none"
-                  />
-                </g>
-              </g>
-            </svg>
-          </button>
-          <button class="object" id="lamp" aria-label="Change the light"></button>
-          <button class="object" id="radio" aria-label="Play music"></button>
 
-          <button class="object" id="map" data-open="atlas" aria-label="AtlasWatch"></button>
-          <button class="object" id="car" data-open="race" aria-label="Lights out"></button>
-          <button class="object" id="ball" data-open="rally" aria-label="Keep it up"></button>
-          <button class="object" id="bonsai" aria-label="Shake the tree"></button>
-          <button class="object" id="chime" aria-label="Ring the chime">
-            <img src="room/chime.svg" alt="" draggable="false" />
-          </button>
-          <button class="object" id="daruma" aria-label="Make a wish"></button>
-          <button class="object" id="postcard" data-open="photos" aria-label="Iceland postcards"></button>
-          <button class="object" id="prints" data-open="photos" aria-label="Open photo album"></button>
-          <button class="object" id="lantern" aria-label="Change the light">
-            <img src="room/lantern.svg" alt="" draggable="false" />
-          </button>
-          <div id="steam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div id="speech" role="status"></div>
+    <header>
+      <div class="local">
+        <span class="cat" aria-hidden="true">/ᐠ｡ꞈ｡ᐟ\</span> Nashville, TN <time></time>
+      </div>
+      <nav>
+        <button data-open="work">Resume</button><button data-open="projects">Projects</button
+        ><button data-open="photos">Photos</button><button data-open="library">Books</button>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <h1>Austin Liu<img src="room/seal.svg" alt="刘" /></h1>
+        <p>Economics &amp; political science at Vanderbilt.<br />I like crypto markets and Defi.</p>
+        <p>
+          Building
+          <a class="build" href="https://vanderbiltsimulator.vercel.app/">Vanderbilt Simulator ↗</a>
+        </p>
+        <div class="contacts">
+          <a href="mailto:austinliu06@gmail.com" aria-label="Email Austin" title="Email"
+            ><svg><use href="#mail" /></svg
+          ></a>
+          <a href="https://github.com/austinpliu" aria-label="GitHub" title="GitHub"
+            ><svg><use href="#github" /></svg
+          ></a>
+          <a href="https://linkedin.com/in/austinpliu" aria-label="LinkedIn" title="LinkedIn"
+            ><svg><use href="#linkedin" /></svg
+          ></a>
+          <a href="https://x.com/thataustinliu" aria-label="X" title="X"
+            ><svg><use href="#x-logo" /></svg
+          ></a>
+          <a href="https://medium.com/@austinpliu">Medium ↗</a>
         </div>
-      </div>
-      <div id="player" class="glass" role="group" aria-label="Lo-fi player">
-        <div id="record"></div>
-        <span id="title" aria-live="polite">Tokyo Dusk</span>
-        <button id="prev" aria-label="Previous track">
-          <svg><use href="#skip" /></svg>
-        </button>
-        <button id="music" aria-label="Play music">
-          <svg><use href="#play" /></svg>
-        </button>
-        <button id="next" aria-label="Next track">
-          <svg><use href="#skip" /></svg>
-        </button>
-      </div>
-      <div id="controls">
-        <button class="glass" id="light" aria-label="Switch to morning">
-          <svg><use href="#sun" /></svg>
-        </button>
-        <button class="glass" id="shower" aria-label="Rain" aria-pressed="false">
-          <svg><use href="#rain" /></svg>
-        </button>
-        <button class="glass" data-open="guide" aria-label="Room menu">
-          <svg><use href="#menu" /></svg>
-        </button>
-      </div>
-      <div id="hint" aria-hidden="true" hidden><span></span></div>
-      <div class="swipe" aria-hidden="true">← swipe to explore →</div>
+      </article>
+      <figure>
+        <button id="picture"><canvas></canvas></button>
+        <figcaption>
+          <button id="prev" aria-label="Previous scene">←</button>
+          <div aria-live="polite"><small id="num"></small><span id="scene"></span></div>
+          <button id="next" aria-label="Next scene">→</button
+          ><button id="pauseScene" aria-label="Pause animation">
+            <svg><use href="#pause" /></svg>
+          </button>
+        </figcaption>
+      </figure>
     </main>
+    <footer>
+      <button id="sound" aria-pressed="false">
+        <i></i><i></i><i></i><i></i><i></i><span>Sound off</span>
+      </button>
+      <a href="room.html" id="den"
+        ><svg viewBox="0 0 24 24"><path d="M2 21h20M5 21V4h14v17M5 4l10-2v20L5 21m7-9v2" /></svg>My room
+        ↗</a
+      >
+    </footer>
+    <audio src="room/dusk.mp3" preload="none" loop></audio>
     <dialog aria-labelledby="panelTitle">
       <div class="panel">
         <div class="bar">
@@ -315,26 +110,6 @@
             <svg><use href="#close" /></svg>
           </button>
         </div>
-        <section id="guide" data-heading="Around the room">
-          <div class="guide-links">
-            <button data-open="work">Resume</button
-            ><button data-open="projects">Projects &amp; writing</button
-            ><button data-open="photos">Iceland photos</button>
-            <button data-open="library">Bookshelf</button>
-            <button data-open="destinations">Window views</button>
-            <button data-open="doodle">Doodle</button>
-            <button data-open="cube">Puzzle cube</button>
-          </div>
-          <p>
-            Explore the room by tapping the objects that sparkle. Try the lamp, the roaming cat, or the wind
-            chime.
-          </p>
-          <div class="extras">
-            <button data-open="race">Lights out</button><button data-open="rally">Keep it up</button
-            ><button id="motion" aria-pressed="false">Reduce motion</button>
-          </div>
-          <a href="mailto:austinliu06@gmail.com">austinliu06@gmail.com</a>
-        </section>
         <section id="work" data-heading="Resume">
           <div class="person">
             <img src="headshot.jpg" alt="Austin Liu" />
@@ -474,57 +249,8 @@
             </button>
           </div>
         </section>
-        <section id="atlas" data-heading="AtlasWatch">
-          <p>My live world map brings shipping routes, earthquakes, and events in space into one view.</p>
-          <a class="link" href="https://atlaswatch.austinpliu.com/">Open AtlasWatch ↗</a>
-        </section>
-        <section id="destinations" data-heading="Window view">
-          <div class="chooser">
-            <button id="shuffle" aria-pressed="false">Shuffle every 30s</button
-            ><button id="surprise">Random view</button>
-          </div>
-          <div id="places"></div>
-        </section>
-        <section id="library" data-heading="Bookshelf"><div id="books"></div></section>
-        <section id="doodle" data-heading="Sketchbook">
-          <div id="tools">
-            <button aria-label="Ink" data-ink="#1e334a"></button
-            ><button aria-label="Blue" data-ink="#325db3"></button
-            ><button aria-label="Red" data-ink="#c94631"></button
-            ><button aria-label="Green" data-ink="#1b7454"></button> <button id="erase">Eraser</button
-            ><button id="undo">Undo</button><button id="clear">Clear</button>
-          </div>
-          <canvas
-            id="drawing"
-            aria-label="Draw with a mouse, stylus or finger"
-            width="1200"
-            height="460"
-          ></canvas>
-          <p id="saved" role="status">Draw here to leave a sketch on the desk.</p>
-        </section>
-        <section id="cube" data-heading="Puzzle cube">
-          <div class="turntable"><div class="model"></div></div>
-          <p>Drag to look around. Tap a face to turn it clockwise, or use the controls below.</p>
-          <div id="moves"></div>
-          <div class="chooser">
-            <button id="scramble">Scramble</button><button id="unturn">Undo</button
-            ><button id="solve">Reset</button><span id="count" role="status"></span>
-          </div>
-        </section>
-        <section id="race" data-heading="Lights out">
-          <div class="gridline"><strong>F1</strong> STARTING GRID <i></i></div>
-          <p>Wait for all five red lights to go out. Tap to launch.</p>
-          <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
-          <button class="game" id="start">Start</button>
-          <p id="result" role="status"></p>
-        </section>
-        <section id="rally" data-heading="Keep it up">
-          <p>Tap the ball to keep it in the air. You can also use the space bar.</p>
-          <div id="court"><button id="volley" aria-label="Hit the ball"></button></div>
-          <p id="score" role="status">Tap to serve</p>
-        </section>
+        <section id="library" data-heading="Bookshelf"><ul class="rows" id="books"></ul></section>
       </div>
     </dialog>
-    <audio id="audio" preload="none" src="room/dusk.mp3"></audio>
   </body>
 </html>
