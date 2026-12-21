@@ -47,7 +47,6 @@ a {
 }
 button:hover,
 a:hover,
-.cat,
 #num,
 .build,
 button:focus-visible,
@@ -112,10 +111,9 @@ footer,
 .local {
   gap: 12px;
 }
-.cat {
-  font: 17px monospace;
-  margin-right: 9px;
-  letter-spacing: -1px;
+.seal {
+  margin-right: 5px;
+  rotate: 5deg;
 }
 time {
   color: #b1c6ce;
@@ -142,12 +140,6 @@ h2 {
   letter-spacing: -0.048em;
   color: var(--ink);
   margin: 0 0 0.27em -0.04em;
-}
-h1 img {
-  width: 0.31em;
-  vertical-align: top;
-  margin: 0.16em 0 0 0.2em;
-  rotate: 5deg;
 }
 article p {
   margin: 0 0 0.72em;
@@ -464,8 +456,10 @@ footer {
     font-size: 12px;
     gap: 6px;
   }
-  .cat {
-    margin-right: 2px;
+  .seal {
+    width: 29px;
+    height: 29px;
+    margin-right: 5px;
   }
   .person img {
     display: none;
