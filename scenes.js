@@ -163,14 +163,16 @@ function sky(t) {
       (0.53 + 0.46 * sin(t * 1.4 + p * 13)) * (1 - 0.74 * rainfall),
     );
   }
-  const radius = span * 0.164;
+  const radius = span * (index === 3 ? 0.132 : 0.164);
+  const skyX = index === 3 ? floor(W * (portrait ? 0.19 : 0.34)) : moonX;
+  const skyY = index === 3 ? floor(portrait ? line - span * 1.15 : H * 0.135) : moonY;
   for (let y = -Math.ceil(radius / 2); y <= radius / 2; y++)
     for (let x = -Math.ceil(radius); x <= radius; x++) {
       const d = Math.hypot(x, 1.85 * y);
       if (d <= radius)
         dot(
-          moonX + x,
-          moonY + y,
+          skyX + x,
+          skyY + y,
           pick("@#%&8"),
           d > radius - 0.9 ? "#ffc779" : pick(["#fff2bb", "#ffdf8c", "#fff4ca"]),
           1 - rainfall * 0.48,
@@ -251,7 +253,7 @@ function water(t) {
         sy = max(0, Math.round(line - ((d * span) / (H - line)) * 1.25 + rand() * 2));
       const k = sx + W * sy;
       const bright = sin(x * 0.22 + t * 1.3 + y * 7 + sin(y));
-      const gleam = Math.exp(-(((x - moonX + dx) / (span * 0.16)) ** 2));
+      const gleam = index === 4 ? 0 : Math.exp(-(((x - moonX + dx) / (span * 0.16)) ** 2));
       const phase = rand(),
         glyph = pick("~-_=.:"),
         f = 0.62 + 0.38 * bright;
@@ -683,6 +685,423 @@ function tokyo(t) {
   water(t);
 }
 
+// A tracking shot along the pit straight. Road stripes, wheels and fences
+// advance by the same distance. The rival runs one lane behind the red car.
+let distance = 0,
+  passTime = -20;
+const coral = "#ff5448",
+  aqua = "#49efea",
+  ice = "#d4f7ff";
+function skyline(t, base, height) {
+  seed = 747;
+  for (let x = 0; x < W;) {
+    const width = 4 + floor(rand() * 10),
+      roof = base - floor(height * (0.16 + rand() * 0.78));
+    const neon = pick(["#ff80aa", aqua, "#9999ff", "#ffa06a"]);
+    for (let j = 0; j < width; j++) {
+      for (let y = roof; y < base; y++) {
+        const lit = j % 3 !== 0 && rand() > 0.6;
+        dot(
+          x + j,
+          y,
+          y === roof ? "_" : lit ? "=" : j === 0 ? "|" : ":",
+          lit ? neon : "#626a9b",
+          lit ? 0.56 + 0.3 * sin(j + y * 8 + t * 0.8) : 0.56,
+        );
+      }
+    }
+    if (width > 8) {
+      for (let i = 1; i < 4; i++) dot(x + 3, roof - i, "|", "#53658e");
+      dot(x + 3, roof - 4, "*", coral, 0.5 + 0.5 * sin(x + t * 3));
+    }
+    x += width;
+  }
+}
+function wheelOfLight(cx, cy, r, t) {
+  for (let i = -r; i <= r; i += 0.4) {
+    dot(cx + i * 0.47, cy + abs(i) * 0.8, i < 0 ? "/" : "\\", ice, 0.68);
+    dot(cx, cy + i * 0.5, ".", "#858ae1", 0.7);
+  }
+  for (let i = 0; i < 24; i++) {
+    const a = t * 0.095 + (PI * i) / 12;
+    for (let j = 0; j < r; j++) {
+      dot(cx + cos(a) * j, cy + sin(a) * j * 0.54, ".", "#8b9aff", 0.78);
+    }
+    for (let k = 0; k < 14; k++) {
+      const b = a + (k * PI) / 168;
+      dot(cx + cos(b) * r, cy + sin(b) * r * 0.54, k === 0 ? "@" : "+", k === 0 ? ice : "#ff74ca");
+    }
+  }
+  print(cx - 1, cy, "<@>", ice);
+}
+function firework(x, y, age, color, r) {
+  if (age < 0 || age > 2.4) return;
+  for (let i = 0; i < 22; i++) {
+    const a = (i * PI) / 11;
+    for (let k = 0; k < 5; k++) {
+      const d = age - k * 0.07;
+      if (d < 0) continue;
+      const spread = r * (1 - Math.exp(-d * 1.9)) * (0.8 + 0.2 * sin(i * 23));
+      dot(
+        x + cos(a) * spread,
+        y + 0.54 * sin(a) * spread + d * d * 1.25,
+        k === 0 ? "*" : ".",
+        k === 0 ? gold[7] : color,
+        (1 - age / 2.4) * (1 - k * 0.14),
+      );
+    }
+  }
+}
+function formulaCar(x, y, s, paint, stripe, rotation, boost) {
+  const plot = (u, v, c, color, alpha) => {
+    const left = x + (u - 46) * s,
+      top = y - v * s;
+    dot(left, top, c, color, alpha);
+    // Fill skipped cells when the camera is closer than one character per sample.
+    if (s > 1) {
+      const wide = Math.round(left + s) - Math.round(left) > 1;
+      const tall = Math.round(top + s) - Math.round(top) > 1;
+      if (wide) dot(left + 1, top, c, color, alpha);
+      if (tall) dot(left, top + 1, c, color, alpha);
+      if (wide && tall) dot(left + 1, top + 1, c, color, alpha);
+    }
+  };
+  // Start at the diffuser, trace the engine cover, cockpit and tapered nose.
+  for (let u = 0; u <= 91; u++) {
+    const top =
+      u < 10
+        ? 3
+        : u < 34
+          ? 4 + (u - 10) * 0.36
+          : u < 39
+            ? 13
+            : u < 46
+              ? 13 - (u - 39) * 0.96
+              : u < 57
+                ? 6.5
+                : 7 - (u - 57) * 0.147;
+    for (let v = 1; v <= top; v++) {
+      if (u > 59 && v < 2.5 && u < 84) continue;
+      const rim = v > top - 1;
+      const panel = u > 19 && u < 52 && abs(v - 4 - (u - 30) * 0.09) < 0.88;
+      plot(
+        u,
+        v,
+        rim ? "=" : panel ? "#" : v < 2 ? "_" : "%",
+        rim ? stripe : panel ? gold[7] : v < 2 ? "#b0c3d7" : paint,
+      );
+    }
+  }
+  for (let i = 0; i < 13; i++) {
+    plot(i, 12, "=", stripe);
+    plot(i, 11, "#", paint);
+    if (i > 1 && i < 8) for (let j = 5; j <= 10; j++) plot(i, j, "/", paint);
+    plot(81 + i, 1, "=", stripe);
+    plot(81 + i, 2, "#", paint);
+  }
+  for (let i = 0; i < 15; i++) plot(41 + i, 11 - i * 0.16, "-", ice);
+  for (let i = 0; i < 4; i++) {
+    plot(55 + i, 9 - i, "/", ice);
+    for (let j = 0; j < 6; j++) plot(44 + j, 7 + i, i === 2 ? ">" : "@", i === 2 ? "#2f4a73" : gold[5]);
+  }
+  for (const hub of [15, 73]) {
+    for (let i = -9; i <= 9; i += 0.5)
+      for (let j = -5; j <= 5; j += 0.5) {
+        const r = Math.hypot(i, j * 1.8);
+        if (r > 9) continue;
+        const spoke = cos(Math.atan2(j * 1.8, i) * 7 + rotation) > 0.15;
+        const c =
+          r > 8
+            ? "#9ba5bd"
+            : r > 6.9
+              ? stripe
+              : r > 5
+                ? "#22243a"
+                : r < 1.6
+                  ? ice
+                  : spoke
+                    ? "#8092a9"
+                    : "#151933";
+        plot(hub + i, 5 + j, r > 5 ? "@" : spoke ? "%" : "#", c);
+      }
+  }
+  for (let i = 0; i < 32 + boost * 48; i++) {
+    const u = rand() * (32 + boost * 27),
+      v = rand() * (4 + boost * 3);
+    plot(
+      14 - u,
+      v * min(1, u / 12),
+      pick(".*-"),
+      rainfall > 0.3 ? ice : gold[3 + floor(rand() * 5)],
+      rand(),
+    );
+  }
+}
+function race(t) {
+  const age = t - passTime,
+    boost = max(0, 1 - age / 3.5);
+  distance += tick * (37 + boost * 107);
+  const track = line - (portrait ? max(1, Math.round(6 - H * 0.06)) : 0);
+  const scale = min(1.18, W * (portrait ? 0.0082 : 0.0051), span / 34);
+  const base = track - Math.round(scale * 18) - 5,
+    height = max(8, min(span * 0.4, base * 0.62));
+  sky(t);
+  skyline(t, base, height);
+  const radius = span * 0.32;
+  wheelOfLight(W * (portrait ? 0.79 : 0.85), base - radius * 0.75, radius, t);
+  const hotel = floor(W * (portrait ? 0.34 : 0.61)),
+    size = max(4, floor(span * 0.17)),
+    top = base - floor(height * 1.1);
+  for (let b = -1; b <= 1; b++) {
+    const x = hotel + b * (size + 3);
+    for (let j = 0; j < base - top; j++)
+      for (let i = 0; i < size; i++) {
+        dot(
+          x + i + floor(sin((j / span) * 6) * 2),
+          top + j,
+          i === 0 ? "|" : j % 3 ? "=" : "-",
+          j % 3 === 0 ? ice : pick(["#9a8bf7", "#678abe", "#eebb92"]),
+          0.84,
+        );
+      }
+  }
+  for (let i = -size * 2; i <= size * 3; i++) {
+    const y = top - floor((i / size - 0.5) ** 2 * 0.33);
+    dot(hotel + i, y, "#", ice);
+    dot(hotel + i, y - 1, "=", aqua);
+  }
+  // Grandstand and illuminated catch fencing.
+  for (let x = 0; x < W; x++) {
+    const offset = floor(x + distance);
+    for (let j = 0; j < 4; j++)
+      dot(
+        x,
+        base + j,
+        offset % 11 === 0 ? "|" : pick(".+%o:"),
+        pick([ice, gold[4], coral, "#7470bd"]),
+        rand() * 0.9,
+      );
+    dot(x, base + 4, "=", ice);
+    dot(x, base + 5, "#", offset % 20 < 10 ? coral : ice);
+    for (let y = base + 6; y < H; y++) {
+      const stripe = y === track + 4 || y === track + 5;
+      if (stripe) dot(x, y, "=", floor((x + distance * 1.8 + y) / 11) % 2 ? coral : ice);
+      else if ((x + floor(distance * 1.7) + y * 19) % 53 < 8) dot(x, y, "-", "#9cadde", 0.25);
+    }
+  }
+  for (let x = floor(W * 0.05); x < W; x += max(1, floor(W * 0.45))) {
+    const high = base - floor(height * 1.15);
+    for (let y = high; y < base + 4; y++) dot(x, y, "|", "#919ab5");
+    for (let j = 0; j < 2; j++) print(x - 4, high + j, "#@#@#@#@#", ice);
+    halo(x, high, 12);
+  }
+
+  const center = W * (portrait ? 0.5 : 0.675);
+  const rival =
+    center + W * (0.117 + 0.043 * sin(t * 0.93) - 0.65 * min(1, age / 3) * max(0, min(1, (8 - age) / 3)));
+  formulaCar(rival, track + 3 - Math.round(scale * 12), scale * 0.62, aqua, ice, distance * 0.68, 0);
+  formulaCar(
+    center + sin(t * 1.3) * 2 + boost * W * 0.074,
+    track + 3,
+    scale,
+    coral,
+    "#ffd06a",
+    distance * 0.87,
+    boost,
+  );
+  if (age > 1) {
+    firework(W * 0.73, base - height * 1.17, age - 1, "#ff89c7", span * 0.32);
+    firework(W * 0.53, base - height, age - 1.6, aqua, span * 0.25);
+  }
+}
+
+// A late-night yatai. The sign is drawn as four five-row kana tiles.
+const ramenSign = [
+  [" #### ", "      ", "######", "    # ", "  ##  "],
+  ["      ", "      ", "######", "      ", "      "],
+  ["   #  ", "#  #  ", " ##   ", "  ##  ", "##  # "],
+  ["##    ", "  #   ", "     #", "    # ", "####  "],
+];
+let openTime = 0,
+  served = -20,
+  bowlX = 0.5,
+  shopRain = true;
+function shopLayout() {
+  const half = min(54, floor(W * (portrait ? 0.36 : 0.205)));
+  const height = max(20, min(47, floor(span * 0.94)));
+  const cx = Math.round(W * (portrait ? 0.55 : 0.715));
+  return { half, cx, top: line - height, counter: line - floor(height * 0.29) };
+}
+function paperLamp(x, y, t) {
+  const sway = sin(t * 1.5 + x);
+  print(x, y, "|", bark[4]);
+  x += Math.round(sway);
+  for (const [i, row] of [" === ", "(@@@)", "(###)", "(@@@)", " === ", "  !  "].entries()) {
+    print(x - 2, y + 1 + i, row, i === 2 ? "#ffcb72" : "#ff503a");
+  }
+  halo(x, y + 3, 10);
+}
+function steam(x, y, h, t) {
+  for (let k = 0; k < 3; k++) {
+    const a = (t * 0.45 + k * 0.33) % 1;
+    for (let j = 0; j < 5; j++) {
+      const d = a - j * 0.065;
+      if (d >= 0) dot(x + sin(8 * d + t + k) * 1.7, y - h * d, pickAt("~:)'", d * 7), ice, (1 - d) * 0.94);
+    }
+  }
+}
+function noodleShop(t) {
+  const { half, cx, top, counter } = shopLayout();
+  const age = t - served,
+    cooking = age < 1.1,
+    ready = age >= 1.1 && age < 9;
+  const left = cx - half,
+    right = cx + half;
+  const awning = top + 9,
+    light = "#ffbe68",
+    red = "#fa5450";
+  skyline(t, line, H * 0.83);
+  // Power poles, sagging lines and hanging neon signs along the lane.
+  for (let x = 0; x < W; x++) {
+    const d = x / W - 0.48;
+    for (let j = 0; j < 3; j++)
+      dot(x, top - 2 - j * 2 - floor(d * d * H * 0.41), j === 2 ? "." : "-", "#8b89b8", 0.72);
+  }
+  for (const x of [floor(W * 0.07), left - 11, right + 10]) {
+    for (let y = top - 9; y < line; y++) print(x, y, "||", "#6b6785");
+    print(x - 5, top - 6, "===========", "#9992b9");
+    for (let j = 0; j < 10; j++) {
+      print(x - 2, top + 1 + j, j === 0 || j === 9 ? "+---+" : "|   |", "#f377bb");
+      if (j % 2 === 1 && j < 9) dot(x, top + j + 1, "営業中！"[floor(j / 2)], "#ffb8cd");
+    }
+  }
+  // Interior, slatted wood and paper windows.
+  for (let u = -half; u <= half; u++) {
+    for (let y = top; y < line; y++) {
+      const side = abs(u) > half * 0.72;
+      const pane = side && y > awning + 2 && y < counter;
+      let glyph = " ",
+        color = ink;
+      if (side || y > counter) {
+        const slat = u % 4 === 0;
+        glyph = pane ? (slat ? "|" : y % 4 === 0 ? "-" : "#") : slat ? "|" : ":";
+        color = pane ? (slat ? bark[3] : pick(gold.slice(3, 6))) : bark[slat ? 2 : 0];
+      }
+      dot(cx + u, y, glyph, color, 0.8);
+    }
+  }
+  for (let x = left; x <= right; x++) {
+    dot(x, counter, "=", gold[6]);
+    dot(x, counter + 1, "#", bark[3]);
+    dot(x, line, "_", light);
+  }
+  // Curved tile roof, illuminated fascia and split curtains.
+  for (let x = left - 4; x <= right + 4; x++) {
+    const curve = floor(2 * ((x - cx) / half) ** 6);
+    for (let j = 0; j < 4; j++)
+      dot(
+        x,
+        top - 3 + j - curve,
+        j === 3 ? "=" : x % 4 === 0 ? "/" : "#",
+        j === 3 ? light : x % 4 === 0 ? "#8ac6dc" : "#485477",
+      );
+    dot(x, awning - 1, "=", bark[4]);
+  }
+  for (let i = -18; i <= 18; i++) {
+    for (let j = 1; j <= 7; j++)
+      dot(
+        cx + i,
+        top + j,
+        j === 1 || j === 7 ? "=" : abs(i) === 18 ? "|" : ".",
+        j === 1 || j === 7 ? red : "#943438",
+      );
+  }
+  ramenSign.forEach((tile, k) =>
+    tile.forEach((row, j) => print(cx - 15 + 8 * k, top + 2 + j, row, gold[6])),
+  );
+  halo(cx, top + 4, 17);
+  const depth = min(6, max(2, counter - awning - 6));
+  for (let u = -half + 3; u <= half - 3; u++) {
+    if ((u + half) % 10 === 0) continue;
+    for (let j = 0; j < depth; j++)
+      dot(
+        cx + u + sin(t * 2 + u * 0.1) * j * 0.22,
+        awning + j,
+        j === depth - 1 ? "=" : u % 10 === 1 ? "|" : "#",
+        j === depth - 1 ? "#fca77a" : u % 10 === 1 ? red : "#9c3643",
+      );
+  }
+  // Handwritten menu slips, stacked bowls and bottles on a back shelf.
+  const shelf = counter - 9;
+  if (shelf - awning - depth >= 3) {
+    for (let x = left + floor(half * 0.3); x < right - floor(half * 0.3); x++) dot(x, shelf, "=", bark[3]);
+    for (let k = 0; k < 4; k++) {
+      const x = cx - floor(half * 0.55) + k * 5;
+      print(x, shelf - 3, " | ", gold[5]);
+      print(x, shelf - 2, "/o\\", k % 2 ? aqua : red);
+      print(x, shelf - 1, "|_|", ice);
+    }
+    for (let k = 0; k < 3; k++) print(cx + floor(half * 0.42), shelf - 1 - k, "\____/", ice, 0.85);
+    for (let k = 0; k < 4; k++) {
+      const x = cx - 3 + k * 5;
+      for (let j = 0; j < 4; j++)
+        dot(x, awning + depth + j + 1, ["味噌", "醤油", "塩", "豚骨"][k][j] || "-", gold[6]);
+    }
+  }
+  for (const x of [left + 4, right - 4]) paperLamp(x, awning + depth - 2, t);
+
+  // Chef, stockpot and the customer's bowl.
+  const pot = cx - floor(half * 0.49),
+    chef = cx - 3 + Math.round(cooking ? sin(age * PI) * -3 : sin(t * 0.93));
+  print(chef - 3, counter - 6, ".----.", ice);
+  print(chef - 3, counter - 5, "|=()=|", red);
+  print(chef - 3, counter - 4, cooking ? "(u  u)" : "(^  ^)", gold[7]);
+  print(chef - 4, counter - 3, " /\\_/\\ ", ice);
+  print(chef - 4, counter - 2, "/  V  \\", ice);
+  print(chef - 4, counter - 1, "|  :  |", ice);
+  print(pot - 4, counter - 2, "[=======]", ice);
+  print(pot - 3, counter - 1, "|#####|", "#90a4b3");
+  steam(pot, counter - 3, cooking ? 12 : 6, t * 1.3);
+  if (cooking) {
+    const lift = Math.round(4 * sin((age * PI) / 1.1));
+    print(pot - 1, counter - 3 - lift, "========", gold[6]);
+    for (let j = 0; j < lift; j++) print(pot - 1, counter - 3 - j, "|||", gold[4]);
+  }
+  const target = cx + floor(half * bowlX);
+  const bowl = ready ? Math.round(cx + (target - cx) * min(1, (age - 1.1) * 2)) : cx + floor(half * 0.4);
+  print(bowl - 4, counter - 2, "\\~~~~~/", ready ? gold[6] : ice);
+  print(bowl - 3, counter - 1, "'==='", red);
+  print(bowl + 2, counter - 3, "//", gold[4]);
+  steam(bowl, counter - 3, ready ? 10 : 5, t);
+  halo(bowl, counter - 2, ready ? 10 : 5);
+  // Counter stools and a shop cat following the order.
+  const stool = max(3, min(6, line - counter - 3));
+  for (const u of [-0.57, -0.19, 0.19, 0.57]) {
+    const x = cx + floor(u * half);
+    print(x - 4, line - stool, "[=======]", red);
+    for (let j = 1; j < stool; j++) print(x - 3, line - stool + j, "|     |", bark[4]);
+  }
+  const cat =
+    right - 4 - Math.round(ready ? (right - 4 - bowl) * min(1, (age - 1.1) / 2, (9 - age) * 0.5) : 0);
+  print(cat - 2, line - 3, "/\\_/\\", gold[7]);
+  print(cat - 2, line - 2, ready ? "(^.^)" : "(o.o)", gold[7]);
+  print(cat - 2, line - 1, " > <~", gold[7]);
+  // A passerby with an umbrella and a moving reflection.
+  const ped = floor((((t - openTime) * 5 + W * 0.08) % (W + 45)) - 22);
+  for (const [j, row] of ["    .---.    ", "  .#######.  ", " /#########\\ ", "'--'--'--'--'"].entries())
+    print(ped - 6, line - 10 + j, row, "#bd9fff");
+  for (const [j, row] of [
+    "(o) |",
+    "/|\\_|",
+    "/|\\ |",
+    " |  |",
+    "/|\\  ",
+    sin(t * 6) > 0 ? "/ \\" : " |",
+  ].entries())
+    print(ped - 1, line - 6 + j, row, "#90b9d9");
+  water(t);
+}
+
 let index = 0,
   time = 7,
   wind = 0,
@@ -692,6 +1111,8 @@ const scenes = [
   [tree, "Ginkgo", "Shake the ginkgo or tap the lake"],
   [pond, "Koi pond", "Feed the koi"],
   [tokyo, "Tokyo", "Send the train across Tokyo"],
+  [race, "F1 Night", "Tap to overtake"],
+  [noodleShop, "Ramen", "Tap the shop to order ramen"],
 ];
 function ripple(x, y, size = 1) {
   if (waves.length >= 54) waves.shift();
@@ -708,7 +1129,7 @@ function weather(t) {
       const y = (phase + t * speed) % bottom;
       const x = (start - y * 0.25 + W) % W;
       dot(x, y, pick("/|."), "#9bd4f4", 0.3 + rand() * 0.38);
-      if (i < 22 && y < tick * speed) ripple((start - bottom * 0.25 + W) % W, bottom, 0.5);
+      if (index !== 3 && i < 22 && y < tick * speed) ripple((start - bottom * 0.25 + W) % W, bottom, 0.5);
     }
   }
   for (const wave of waves) {
@@ -724,6 +1145,7 @@ function weather(t) {
       }
     }
   }
+  if (index >= 3) return;
   seed = 72;
   for (let i = 0; i < W * 0.45; i++) {
     const px = rand() * W,
@@ -752,8 +1174,9 @@ function advance(dt) {
   time += dt;
   wind = max(0, wind - dt * 0.77);
   train += dt * (1 + wind * 1.6);
-  rainfall += min(1, dt * 2) * (Number(rainy) - rainfall);
-  if (!rainy && rainfall < 0.005) rainfall = 0;
+  const raining = index === 4 ? shopRain : rainy;
+  rainfall += min(1, dt * 2) * (Number(raining) - rainfall);
+  if (!raining && rainfall < 0.005) rainfall = 0;
   seed = 1 + floor(time * 83723);
   if (index === 0 && rand() < dt * (wind > 0 ? 10 : 3)) shed(1, false);
   if (index !== 1 && rand() < dt * 0.15) shooting.push({ x: rand() * W, y: rand() * line * 0.32, t: time });
@@ -792,6 +1215,12 @@ function select(delta) {
   byId("num").textContent = "0" + (index + 1);
   byId("scene").textContent = scenes[index][1];
   wind = 0;
+  rainfall = Number(index === 4 ? shopRain : rainy);
+  byId("rain").setAttribute("aria-pressed", Boolean(rainfall));
+  openTime = time;
+  served = passTime = -20;
+  picture.title = index >= 3 ? scenes[index][2] : "";
+  byId("cue").textContent = index >= 3 ? scenes[index][2] : "";
   train = W * 0.057;
   food = null;
   lights.length = waves.length = falling.length = shooting.length = 0;
@@ -814,13 +1243,21 @@ function position(e) {
 picture.onpointermove = (e) => {
   if (paused || e.pointerType === "touch") return;
   const next = position(e);
-  if ((index === 1 || next.y > line) && (!waves.length || time - waves.at(-1).t > 0.12))
+  if (index !== 3 && (index === 1 || next.y > line) && (!waves.length || time - waves.at(-1).t > 0.12))
     ripple(next.x, next.y, 0.46);
   pointer = next;
 };
 picture.onclick = (e) => {
   const { x, y } = e.detail ? position(e) : { x: tx, y: line - span * 0.55 };
-  if (index === 1) {
+  if (index === 3) {
+    if (time - passTime > 3.5 || paused) passTime = paused ? time - 1.4 : time;
+    byId("cue").textContent = "";
+  } else if (index === 4 && y <= line) {
+    const { cx, half } = shopLayout();
+    served = paused ? time - 3 : time;
+    bowlX = min(0.58, max(0.18, (x - cx) / half));
+    byId("cue").textContent = "";
+  } else if (index === 1) {
     food = { x, y, t: time };
     ripple(x, y);
   } else if (y > line) ripple(x, y);
@@ -839,10 +1276,12 @@ picture.onclick = (e) => {
   if (paused) advance(0.36);
 };
 byId("rain").onclick = () => {
-  rainy = !rainy;
-  byId("rain").setAttribute("aria-pressed", rainy);
+  if (index === 4) shopRain = !shopRain;
+  else rainy = !rainy;
+  const raining = index === 4 ? shopRain : rainy;
+  byId("rain").setAttribute("aria-pressed", raining);
   if (paused) {
-    rainfall = Number(rainy);
+    rainfall = Number(raining);
     draw();
   }
 };

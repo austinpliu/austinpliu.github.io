@@ -593,3 +593,23 @@ a {
     margin-left: auto;
   }
 }
+
+#picture[data-scene="3"] {
+  background: linear-gradient(#050918, #221940 46%, #141529 61%, #182239 var(--shore), #060c15);
+}
+#picture[data-scene="4"] {
+  background:
+    radial-gradient(ellipse at 72% 52%, #85382266, transparent 30%),
+    linear-gradient(#080e24, #272241 43%, #181123 var(--shore), #162639 calc(var(--shore) + 1%), #060e20);
+}
+#cue {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--ink);
+  text-shadow:
+    0 0 5px #04070a,
+    0 1px 3px #04070a;
+}
