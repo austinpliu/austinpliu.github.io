@@ -11,6 +11,41 @@ const books = [
   ["Rich Dad Poor Dad", "Robert T. Kiyosaki", "#453054"],
   ["Timefulness", "Marcia Bjornerud", "#1a4962"],
 ];
+// Tiny drawings for the open pages. Only the marked details blink.
+const sketches = {
+  work: [
+    String.raw`    /\_/\
+   (`,
+    "o.o",
+    String.raw`)
+ ___/   \___
+   "     "`,
+  ],
+  projects: [
+    String.raw`  _________
+ | > `,
+    "_",
+    String.raw`     |
+ |_________|
+   _|___|_`,
+  ],
+  photos: [
+    String.raw`   ___     `,
+    "*",
+    String.raw`
+ _/___\___
+|   (O)  o|
+|_________|`,
+  ],
+  library: [
+    String.raw`  ___    `,
+    "z",
+    String.raw`
+ /__/|__
+|==|/__/|
+|__|__|/`,
+  ],
+};
 const byId = (id) => document.getElementById(id);
 const dialog = document.querySelector("dialog");
 const clock = new Intl.DateTimeFormat("en-US", {
@@ -54,6 +89,10 @@ document.querySelectorAll("[data-open]").forEach(
       const section = byId(b.dataset.open);
       dialog.querySelectorAll("section").forEach((s) => (s.hidden = s !== section));
       byId("panelTitle").textContent = section.dataset.heading;
+      const [start, detail, end] = sketches[section.id];
+      const spark = document.createElement("span");
+      spark.textContent = detail;
+      byId("sketch").replaceChildren(start, spark, end);
       if (section.id === "photos") showPhoto(0);
       if (!dialog.open) dialog.showModal();
       dialog.scrollTop = 0;

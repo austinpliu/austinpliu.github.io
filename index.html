@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Austin Liu</title>
-    <meta name="theme-color" content="#0d100f" />
+    <meta name="theme-color" content="#071423" />
     <meta
       name="description"
       content="Austin Liu studies economics and political science at Vanderbilt and likes crypto markets and Defi. Explore his work, projects and photos."
@@ -47,9 +47,16 @@
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18M14 5l7 7-7 7" /></symbol>
     </svg>
 
+    <button id="picture"><canvas></canvas></button>
     <header>
       <div class="local">
         <span class="cat" aria-hidden="true">/ᐠ｡ꞈ｡ᐟ\</span> Nashville, TN <time></time>
+        <button id="rain" aria-label="Toggle rain" aria-pressed="false" title="Toggle rain">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 15a4 4 0 0 1 .5-8 6 6 0 0 1 11.6 1A3.6 3.6 0 1 1 19 15H5Z" />
+            <path d="m8 18-1 2m6-2-1 3m6-3-1 2" />
+          </svg>
+        </button>
       </div>
       <nav>
         <button data-open="work">Resume</button><button data-open="projects">Projects</button
@@ -80,19 +87,16 @@
           <a href="https://medium.com/@austinpliu">Medium ↗</a>
         </div>
       </article>
-      <figure>
-        <button id="picture"><canvas></canvas></button>
-        <figcaption>
-          <button id="prev" aria-label="Previous scene">←</button>
-          <div aria-live="polite"><small id="num"></small><span id="scene"></span></div>
-          <button id="next" aria-label="Next scene">→</button
-          ><button id="pauseScene" aria-label="Pause animation">
-            <svg><use href="#pause" /></svg>
-          </button>
-        </figcaption>
-      </figure>
     </main>
     <footer>
+      <div id="controls">
+        <button id="prev" aria-label="Previous scene">←</button>
+        <div aria-live="polite"><small id="num"></small><span id="scene"></span></div>
+        <button id="next" aria-label="Next scene">→</button
+        ><button id="pauseScene" aria-label="Pause animation">
+          <svg><use href="#pause" /></svg>
+        </button>
+      </div>
       <button id="sound" aria-pressed="false">
         <i></i><i></i><i></i><i></i><i></i><span>Sound off</span>
       </button>
@@ -106,6 +110,7 @@
       <div class="panel">
         <div class="bar">
           <h2 id="panelTitle"></h2>
+          <pre id="sketch" aria-hidden="true"></pre>
           <button id="closePanel" aria-label="Close">
             <svg><use href="#close" /></svg>
           </button>

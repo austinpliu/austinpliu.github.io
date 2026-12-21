@@ -1,9 +1,7 @@
 // All coordinates are in character cells. The grid is about twice as tall per row as per column.
 const canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
-const W = 144,
-  H = 72,
-  { sin, cos, PI, abs, sqrt, floor, max, min } = Math;
+const { sin, cos, PI, abs, sqrt, floor, max, min } = Math;
 let seed = 22;
 function rand() {
   seed = (seed * 16807) % 2147483647;
@@ -29,37 +27,253 @@ function dot(x, y, char, col, a = 1) {
 function print(x, y, s, c, a) {
   for (let i = 0; i < s.length; i++) if (s[i] !== " ") dot(x + i, y, s[i], c, a);
 }
-let unit;
+// The paper lanterns leave the branches, drift with the wind, and dim in rain.
+const lights = [];
+function floatLight(x, y) {
+  if (lights.length < 9) lights.push({ x, y, t: time, p: rand() * 7 });
+}
+function airborne(t) {
+  for (const light of lights) {
+    const age = t - light.t;
+    const x = light.x + 3 * sin(light.p + age) - age * 2.5,
+      y = light.y - age * 4;
+    print(x, y, "._.", gold[4]);
+    print(x, y + 1, "(@)", "#ff7449", 1 - rainfall * 0.4);
+    dot(x + 1, y + 1, "#", gold[7]);
+    print(x, y + 2, "'-'", gold[5]);
+    halo(x + 1, y + 1, 7 - rainfall * 3);
+  }
+}
+const glows = [];
+function halo(x, y, r) {
+  glows.push({ x, y, r });
+}
+function glow() {
+  for (const light of glows) {
+    const x = (light.x + 0.5) * unit,
+      y = ((light.y + 0.5) * canvas.height) / H,
+      r = light.r * unit;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "#ff993459");
+    g.addColorStop(0.4, "#ff822326");
+    g.addColorStop(1, "#ff773300");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  glows.length = 0;
+}
+// A gust startles the birds by the shore. They reform in flight.
+let flight = -40;
+function birds(t) {
+  const age = t - flight;
+  if (age > 18) return;
+  for (let i = 0; i < 7; i++) {
+    const x = tx - span * 0.6 - age * W * 0.052 - abs(i - 3) * 5;
+    const y = line - 4 - (1 - Math.exp(-age * 0.31)) * span * 0.64 + (i - 3) * 1.8 + sin(t * 1.4 + i);
+    print(x, y, sin(t * 5 + i) > 0.2 ? "\\_/" : "-v-", "#ffedc2", min(1, age, 18 - age));
+  }
+}
+
+// Use the same grid for light, reflections, and actors so that a change in
+// the sky or on the shore reaches the water in the very same frame.
+const picture = byId("picture");
+let W, H, line, portrait, span, moonX, moonY, tx, ty, unit;
+let mask = [];
+const waves = [],
+  falling = [],
+  shooting = [];
+let rainy = false,
+  rainfall = 0,
+  pointer = null,
+  tick = 0,
+  train = 0;
 function resize() {
-  canvas.width = Math.round(canvas.clientWidth * min(devicePixelRatio * 1.5, 3));
-  canvas.height = Math.round(canvas.clientHeight * min(devicePixelRatio * 1.5, 3));
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight;
+  if (!width || !height) return;
+  portrait = matchMedia("(max-aspect-ratio:1/1), (max-width:600px)").matches;
+  const cell = max(portrait ? 4.4 : 5.4, width / 254, height / 242);
+  W = Math.round(width / cell);
+  H = Math.round(height / (cell * 1.83));
+  line = Math.round(H * (portrait ? 0.81 : 0.716));
+  span = portrait ? min(H * 0.32, W * 0.44) : min(H * 0.69, W * 0.3);
+  tx = W * (portrait ? 0.73 : 0.805);
+  ty = line;
+  moonX = Math.round(W * (portrait ? 0.222 : 0.5));
+  moonY = Math.round(portrait ? line - span * 0.82 : H * 0.172);
+  picture.style.setProperty("--shore", (line / H) * 100 + "%");
+  picture.style.setProperty("--moon-x", (moonX / W) * 100 + "%");
+  picture.style.setProperty("--moon-y", (moonY / H) * 100 + "%");
+  const density = min(devicePixelRatio, 2);
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
   unit = canvas.width / W;
-  ctx.font = "bold " + unit * 1.73 + "px Menlo,Consolas,monospace";
+  ctx.font = "bold " + unit * 1.72 + "px Menlo,Consolas,monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  // Quiet the artwork only under the actual text, including after fonts load.
+  const rect = canvas.getBoundingClientRect(),
+    labels = [
+      ...document.querySelectorAll(
+        "article p, article h1, .contacts, nav, .local, #controls, #sound, #den",
+      ),
+    ];
+  mask = new Float32Array(W * H).fill(1);
+  for (const el of labels) {
+    const box = el.getBoundingClientRect();
+    const left = ((box.left - rect.left) / width) * W,
+      right = ((box.right - rect.left) / width) * W;
+    const top = ((box.top - rect.top) / height) * H,
+      bottom = ((box.bottom - rect.top) / height) * H;
+    const pad = el.closest("article") ? min(13, W * 0.12) : 6;
+    for (let y = max(0, floor(top - pad)); y < min(H, bottom + pad); y++) {
+      for (let x = max(0, floor(left - pad)); x < min(W, right + pad); x++) {
+        const d = min(1, Math.hypot(max(0, left - x, x - right), 1.8 * max(0, top - y, y - bottom)) / pad);
+        mask[y * W + x] = min(mask[y * W + x], (el.closest("article") ? 0.125 : 0.19) + d * d * (2 - d));
+      }
+    }
+  }
+  lights.length = waves.length = falling.length = shooting.length = 0;
+  pointer = null;
+  initFish();
+  food = null;
   draw();
 }
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let k = 0; k < W * H; k++) {
     if (!chars[k]) continue;
-    ctx.globalAlpha = alphas[k];
+    ctx.globalAlpha = alphas[k] * mask[k];
     ctx.fillStyle = colors[k];
     ctx.fillText(chars[k], ((k % W) + 0.5) * unit, ((floor(k / W) + 0.5) * canvas.height) / H);
   }
   ctx.globalAlpha = 1;
 }
-const stars = Array.from({ length: 246 }, () => [rand() * W, rand() * 55, rand() * 7, pick("....+.'*")]);
 function sky(t) {
-  for (const [x, y, p, g] of stars)
+  seed = 109;
+  for (let i = 0; i < W * line * 0.055; i++) {
+    const x = rand() * W,
+      y = rand() * line,
+      p = rand() * 16;
     dot(
       x,
       y,
-      g,
-      p > 5 ? "#ffdc87" : "#ece6c4",
-      (0.36 + 0.31 * sin(t * 1.4 + p * 23)) * min(1, x / 18, (W - x) / 20),
+      pick(".......+.*'"),
+      p > 11 ? "#ffdf8a" : "#cbe6ff",
+      (0.53 + 0.46 * sin(t * 1.4 + p * 13)) * (1 - 0.74 * rainfall),
     );
+  }
+  const radius = span * 0.164;
+  for (let y = -Math.ceil(radius / 2); y <= radius / 2; y++)
+    for (let x = -Math.ceil(radius); x <= radius; x++) {
+      const d = Math.hypot(x, 1.85 * y);
+      if (d <= radius)
+        dot(
+          moonX + x,
+          moonY + y,
+          pick("@#%&8"),
+          d > radius - 0.9 ? "#ffc779" : pick(["#fff2bb", "#ffdf8c", "#fff4ca"]),
+          1 - rainfall * 0.48,
+        );
+    }
+  for (let i = 0; i < 15; i++) {
+    const cx = ((i * 32 + t * 0.65 + rand() * 15) % (W + 60)) - 30,
+      cy = moonY + floor(rand() * span * 0.46 - span * 0.2);
+    const r = 5 + rand() * 16;
+    for (let x = -r; x < r; x++) {
+      const h = (1 + rand() * 2) * sin((PI * (x + r)) / (2 * r)) ** 2;
+      for (let j = 0; j < h; j++)
+        dot(cx + x, cy - j, pick("-_~.:"), index === 2 ? "#ef929c" : "#86b3cb", 0.24 + rand() * 0.33);
+    }
+  }
+  for (const star of shooting) {
+    const age = t - star.t;
+    for (let i = 0; i < 18; i++) {
+      dot(
+        star.x - 24 * age + i,
+        star.y + 10 * age - i * 0.42,
+        i === 0 ? "*" : ".",
+        "#fff3be",
+        (1 - i / 18) * min(1, age * 7, 2 - age),
+      );
+    }
+  }
 }
+function pine(x, y, h, c) {
+  for (let j = 0; j < h; j++) {
+    const w = (j % (h * 0.34)) * 0.65 + j * 0.23;
+    for (let i = -floor(w); i <= w; i++) dot(x + i, y - h + j, pick("/^*#\\"), c, 0.88);
+  }
+  dot(x, y, "|", c);
+}
+function ridges() {
+  seed = 188;
+  for (let layer = 0; layer < 3; layer++) {
+    for (let x = 0; x < W; x++) {
+      const p = x / span + layer * 2.5;
+      const a = 0.18 * sin(p * 4.5) + 0.066 * sin(p * 10) + 0.03 * sin(p * 28) + 0.02 * sin(p * 42);
+      const h = floor(span * max(0.02, 0.41 - 0.132 * layer + a * (1 - layer * 0.17) + rand() * 0.031));
+      for (let j = 0; j <= h; j++) {
+        const c = layer === 0 ? "#6190a1" : layer === 1 ? "#417789" : "#2c5963";
+        dot(x, line - h + j, pick(j < 2 ? "/^\\_" : ".:;,+=~%"), c, j < 2 ? 0.68 : 0.23 + rand() * 0.29);
+      }
+      if (layer === 2 && rand() > 0.58) pine(x, line - h, 2 + floor(rand() * 4), "#407878");
+    }
+  }
+  // A hillside temple, with illuminated windows and tiled eaves.
+  const x = floor(W * (portrait ? 0.08 : 0.047)),
+    y = line - 1;
+  for (let i = 0; i < 3; i++) {
+    const r = 7 - i;
+    const top = y - i * 4;
+    for (let u = -r; u <= r; u++) {
+      const h = floor(3 * (1 - abs(u) / r) ** 2);
+      for (let j = 0; j <= h; j++) dot(x + u, top - 3 - j, pick("=#%"), "#8ba6a3");
+      if (abs(u) < r - 2)
+        for (let k = 0; k < 3; k++)
+          dot(x + u, top - k, k === 1 && u % 2 ? "#" : "|", k === 1 && u % 2 ? gold[5] : bark[2]);
+    }
+    print(x - r - 1, top - 4, "'" + " ".repeat(2 * r + 1) + "'", gold[3]);
+  }
+  print(x, y - 15, "+", gold[4]);
+  for (let i = 0; i < 180; i++) {
+    const x = rand() * W;
+    dot(x, line - floor(rand() * 2), pick(".:-*"), pick(gold), rand() * 0.84);
+  }
+}
+function water(t) {
+  seed = 439;
+  for (let y = line + 1; y < H; y++) {
+    const d = y - line;
+    for (let x = 0; x < W; x++) {
+      const dx = sin(y * 4.7 + t * 1.7) * d * 0.36 + sin(x * 0.2 + y + t) * 2;
+      const sx = Math.round(x + dx),
+        sy = max(0, Math.round(line - ((d * span) / (H - line)) * 1.25 + rand() * 2));
+      const k = sx + W * sy;
+      const bright = sin(x * 0.22 + t * 1.3 + y * 7 + sin(y));
+      const gleam = Math.exp(-(((x - moonX + dx) / (span * 0.16)) ** 2));
+      const phase = rand(),
+        glyph = pick("~-_=.:"),
+        f = 0.62 + 0.38 * bright;
+      if (gleam > 0.23 && phase < gleam * 0.8) dot(x, y, glyph, gold[5], f * gleam);
+      else if (chars[k] && phase > 0.29) dot(x, y, glyph, colors[k], f * alphas[k] * 0.87);
+      else if (bright > 0.22) dot(x, y, glyph, "#5ba1b0", (0.25 + phase * 0.51) * bright);
+    }
+  }
+}
+function boat(t) {
+  const x = ((t * 2.6 + W * 0.29) % (W + 27)) - 14,
+    y = line + max(3, floor((H - line) * 0.28)) + 0.55 * sin(t * 1.5);
+  for (let i = 0; i < 21; i++) dot(x - i, y + 1 + sin(t * 2 + i) * 0.6, "~", teal[4], 1 - i / 21);
+  print(x - 6, y, "\\___________/", gold[4]);
+  print(x - 5, y + 1, "'========='", bark[3]);
+  print(x - 3, y - 1, "/^^^\\   |", bark[4]);
+  print(x + 5, y - 2, "|-o", "#ff8846");
+  halo(x + 7, y - 2, 6);
+  dot(x + 7, y - 2, "@", gold[6], 0.9 + 0.1 * sin(t * 4));
+  for (let i = 0; i < 3; i++) dot(x + 6 + sin(t * 3 + i), y + 2 + i, "~", gold[5], 0.74 - i * 0.19);
+}
+
 // Draw a tapered, crooked limb between successive knots.
 const wood = [],
   leaves = [];
@@ -172,60 +386,103 @@ for (let [x, y, r] of crowns) {
 }
 for (let [x, y, r] of crowns) tuft(x, y + 1, r, 1.9);
 for (let [x, y, r] of crowns) tuft(x, y - 1, r * 0.9, 4.55);
-const drops = Array.from({ length: 70 }, () => [pick(crowns), rand(), rand() * 6, rand() * 4 + 3]);
+const pickAt = (s, n) => s[floor(n) % s.length];
+function lantern(x, y, len, t) {
+  const sway = sin(t * 1.2 + x) * (0.9 + wind) + wind;
+  for (let i = 0; i < len; i++) dot(x + (sway * i) / len, y + i, "|", "#d38549");
+  x += sway;
+  y += len;
+  halo(x, y + 2, 11);
+  for (const [j, row] of [" === ", "(@@@)", "(###)", "(@@@)", " === ", "  !  "].entries()) {
+    print(x - 2, y + j, row, j === 0 || j > 3 ? gold[4] : "#ff5934");
+    if (j > 0 && j < 4) print(x - 1, y + j, "@#@", j === 2 ? "#ffed9e" : "#ff9c4c");
+  }
+}
 function tree(t) {
   sky(t);
-  for (const [x, y, g, c] of wood) dot(x, y, g, c);
+  ridges();
+  const scale = span / 47;
+  const X = (x) => tx + (x - 70) * scale,
+    Y = (y) => ty + (y - 55) * scale;
+  for (const [x, y, g, c] of wood) dot(X(x), Y(y), g, c);
   for (const [x, y, g, l, p] of leaves) {
     const gust = sin(t * 0.95 + y * 0.2 + x * 0.08);
+    const xx = X(x),
+      yy = Y(y);
+    const touch = pointer ? max(0, 1 - Math.hypot(pointer.x - xx, 2 * (pointer.y - yy)) / 18) : 0;
     dot(
-      x + gust * (0.52 + 0.38 * sin(p)) + wind * 1.6,
-      y + 0.34 * sin(t + x * 0.11 + p * 0.1),
+      xx + gust * (0.52 + 0.38 * sin(p)) + wind * sin(t * 4 + y * 0.1) + touch * 2,
+      yy + 0.34 * sin(t + x * 0.11 + p * 0.1) - touch,
       g,
-      gold[min(7, l + (sin(t * 2 + p * 9 + x * 0.13) > 0.92 ? 1 : 0))],
-      0.85 + 0.15 * sin(t * 2 + p),
+      gold[min(7, l + (sin(t * 2 + p * 9 + x * 0.13) > 0.92 ? 1 : 0) + Math.round(touch * 2))],
+      (0.86 + 0.14 * sin(t * 2 + p)) * (1 - 0.21 * rainfall),
     );
   }
-  for (const [[x, y], p, q, s] of drops) {
-    const u = (p + t * (0.066 + 0.009 * q)) % 1;
-    dot(
-      x + sin(q + u * 8) * 4 + u * 6 + wind * u * 19,
-      y + u * (55 - y),
-      pickAt("v,*+'~", u * 19 + q),
-      gold[floor(s)],
-      min(1, (1 - u) * 6),
-    );
+  seed = 421;
+  for (let j = 0; j < 920; j++) {
+    const x = tx + (rand() - 0.5) * span * 1.97,
+      h = 1 - abs(x - tx) / span;
+    dot(x, line - rand() * 4 * h, pick("_.:,/%|"), pick(bark), h + 0.3);
   }
-  seed = 42;
-  for (let j = 0; j < 420; j++) {
-    const x = 70 + (rand() - 0.5) * 88;
-    const h = 1 - abs(x - 70) / 44;
-    dot(x, 55 - rand() * 3 * h, pick("_.:,/%|"), pick(bark), h + 0.22);
-  }
-  for (let j = 0; j < 38; j++) {
-    const x = pick([39, 92]) + rand() * 11;
-    dot(x, 53 - rand() * 2, pick("/|\\"), gold[2]);
-  }
-  water(t, 55, 2.85);
-}
-function pickAt(s, n) {
-  return s[floor(n) % s.length];
-}
-function water(t, line, stretch) {
-  seed = 121;
-  for (let y = line + 1; y < H; y++) {
-    const d = y - line;
-    for (let x = 0; x < W; x++) {
-      const dx = sin(y * 6 + t * 2) * d * 0.36 + sin(x * 0.19 + y + t) * 2;
-      const k = Math.round(x + dx) + W * max(0, Math.round(line - d * stretch + rand() * 2));
-      const fade = min(1, (H - y) / 9, x / 26, (W - x) / 26);
-      if (chars[k] && rand() > 0.28)
-        dot(x, y, pick("~__=-:."), colors[k], fade * (0.53 + 0.35 * sin(x * 0.21 + y + t * 1.8)));
-      else if (sin(x * 0.25 + t * 0.87 + y * 7 + sin(y)) > 0.74 && rand() > 0.26)
-        dot(x, y, pick("_-~."), rand() < 0.24 ? gold[3] : teal[2], fade * 0.62);
+  for (let j = 0; j < 36; j++)
+    dot(X(pick([37, 92]) + rand() * 13), line - 2 - rand() * 2, pick("/|\\"), gold[3]);
+  lantern(X(41), Y(35), max(3, floor(scale * 5)), t);
+  lantern(X(93), Y(32), max(4, floor(scale * 8)), t);
+  const cat = X(56) + 3 * sin(t * 0.43);
+  print(cat, line - 5, "/\\_/\\", "#fff0bc");
+  print(cat, line - 4, t % 6 < 0.3 ? "(-.-)" : wind > 0 ? "(^.^)" : "(o.o)", "#fff0bc");
+  print(cat, line - 3, " > <" + (sin(t * 2) > 0 ? "~" : ")"), "#fff0bc");
+  birds(t);
+  airborne(t);
+  water(t);
+  boat(t);
+  // The nearer bank frames the open lake, even on tall screens.
+  seed = 189;
+  for (let side of [0, W - 1]) {
+    for (let i = 0; i < W * 0.14; i++) {
+      const h = (1 - i / (W * 0.14)) * (rand() * 0.14 + 0.06) * H;
+      for (let j = 0; j < h; j++)
+        dot(
+          side + (side ? -i : i) + j * 0.32 + sin(t + j * 0.15) * j * 0.1,
+          H - j - 1,
+          pick("/|:;!"),
+          pick(teal.slice(0, 4)),
+          0.9,
+        );
+      if (i % 6 === 0) print(side + (side ? -i : i), H - h - 1, "*", gold[5]);
     }
   }
+  // Falling leaves settle on the surface and launch small waves.
+  for (const leaf of falling) {
+    const age = t - leaf.t;
+    const x = leaf.x + sin(leaf.p + age * 2) * 2 + age * leaf.vx;
+    const y = leaf.y + age * leaf.vy;
+    if (y >= leaf.end) {
+      if (!leaf.landed) {
+        ripple(x, leaf.end, 0.44);
+        leaf.landed = t;
+      }
+      dot(x, leaf.end, "~", gold[5], 1 - (t - leaf.landed) / 2);
+    } else dot(x, y, pickAt("v,*+'~", age * 4 + leaf.p), gold[5], 0.93);
+  }
 }
+function shed(count, gust) {
+  for (let i = 0; i < count; i++) {
+    const [cx, cy] = pick(crowns);
+    const x = tx + ((cx - 70 + rand() * 12 - 6) * span) / 47;
+    const y = line + ((cy - 55 + rand() * 5) * span) / 47;
+    falling.push({
+      x,
+      y,
+      t: time - (gust ? 0 : (rand() * (line - y)) / 6),
+      vx: -(1 + rand() * (gust ? 10 : 3)),
+      vy: 4 + rand() * 4,
+      p: rand() * 6,
+      end: line + 1 + rand() * (H - line) * 0.6,
+    });
+  }
+}
+
 // Each fish follows a curved path. Sample points along its spine, then sweep
 // a cross section through the body, paired fins, and forked tail.
 function koi(x, y, heading, phase, size, base, mark) {
@@ -255,184 +512,270 @@ function koi(x, y, heading, phase, size, base, mark) {
     }
   }
 }
-// Ease the entire school toward the food, retaining the spacing between fish.
-let attraction = [0, 0],
-  pondTime = 0;
-function pond(t) {
-  const age = wave ? t - wave.time : Infinity;
-  const influence = 0.55 * max(0, 1 - age / 7);
-  const step = 1 - Math.exp(-1.7 * max(0, t - pondTime));
-  pondTime = t;
-  for (const [i, center] of [72, 36].entries()) {
-    const target = wave ? ((i === 0 ? wave.x : wave.y) - center) * influence : 0;
-    attraction[i] += (target - attraction[i]) * step;
-  }
-
-  seed = 128;
-  for (let i = 0; i < 620; i++) {
-    let x = rand() * 140,
-      y = rand() * 66 + 3;
-    dot(x + sin(y + t * 0.7) * 2, y, pick("..-~"), teal[1], 0.25 + 0.2 * sin(y + t));
-  }
-  for (let [x, y, r] of [
-    [24, 22, 12],
-    [36, 12, 8],
-    [13, 32, 7],
-    [119, 53, 14],
-    [98, 59, 8],
-    [130, 40, 8],
-    [31, 59, 5],
-    [110, 12, 5],
-  ]) {
-    const a = sin(t * 0.5 + x);
-    for (let i = -r; i <= r; i++)
-      for (let j = -r * 0.5; j < r * 0.5; j++) {
-        let dist = Math.hypot(i, j * 2);
-        if (dist > r || (i > 0 && abs(j) < i * 0.18)) continue;
-        dot(
-          x + i + a,
-          y + j,
-          dist > r - 1 ? "+" : pick("x=:+%"),
-          teal[dist > r - 1 ? 4 : floor(rand() * 3)],
-          0.9,
-        );
-      }
-  }
-  for (let [x, y] of [
-    [29, 18],
-    [112, 50],
-  ]) {
-    for (let [i, row] of ["  \\|/  ", " <(@)> ", "  'V'  "].entries())
-      print(x + sin(t * 0.5), y + i, row, i === 1 ? "#ffc2ac" : "#e78586");
-  }
-  for (let [x, y] of [
-    [44, 38],
-    [94, 14],
-    [118, 34],
-    [64, 54],
-  ]) {
-    const rad = (t * 3 + x) % 13;
-    for (let k = 0; k < 45; k++)
-      dot(x + cos(k * 0.14) * rad, y + sin(k * 0.14) * rad * 0.43, "~", teal[4], 0.56 * (1 - rad / 13));
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = t * 0.24 + i * 2.094;
-    const rx = 35 + 5 * sin(t * 0.4 + i),
-      ry = 18 + 3 * sin(t * 0.37 + i);
-    const scale = 1 - Math.hypot(attraction[0], attraction[1] * 2) / 70;
-    const x = 72 + rx * cos(a),
-      y = 36 + ry * sin(a);
-    koi(
-      72 + (x - 72) * scale + attraction[0],
-      36 + (y - 36) * scale + attraction[1],
-      Math.atan2(2 * ry * cos(a), -rx * sin(a)),
-      t * 4 + i,
-      i === 2 ? 0.72 : 0.94,
-      ["#fff2d7", "#f28242", "#ffcc60"][i],
-      ["#fd582e", "#fff5de", "#fff7cc"][i],
-    );
+let food = null;
+const school = [];
+function initFish() {
+  school.length = 0;
+  for (let i = 0; i < 6; i++) {
+    const a = (i * PI) / 3 + 1.26;
+    school.push({
+      x: W * (portrait ? 0.51 + 0.29 * cos(a) : 0.64 + 0.23 * cos(a)),
+      y: H * (portrait ? 0.62 + 0.18 * sin(a) : 0.5 + 0.22 * sin(a)),
+      heading: a + PI / 2,
+    });
   }
 }
+function pond(t) {
+  seed = 172;
+  for (let i = 0; i < W * H * 0.16; i++) {
+    const x = rand() * W,
+      y = rand() * H;
+    dot(x + sin(t + y * 0.44) * 2, y, pick("..-~:"), teal[2], 0.23 + 0.2 * sin(y + t + x * 0.15));
+  }
+  if (food && time - food.t > 8) food = null;
+  if (food)
+    for (let i = 0; i < 10; i++) dot(food.x + rand() * 5 - 2, food.y + rand() * 3 - 1, ".", gold[4]);
+  // Turn gradually and steer away from other fish, even when sharing a target.
+  for (const [i, f] of school.entries()) {
+    const a = t * 0.18 + (i * PI) / 3;
+    const tx = food
+        ? food.x + 7 * cos(a * 3)
+        : W * (portrait ? 0.52 + 0.29 * cos(a) : 0.64 + 0.23 * cos(a)),
+      ty = food ? food.y + 3 * sin(a * 3) : H * (portrait ? 0.64 + 0.19 * sin(a) : 0.5 + 0.23 * sin(a));
+    let dx = tx - f.x,
+      dy = (ty - f.y) * 2;
+    for (const other of school) {
+      if (other === f) continue;
+      const u = f.x - other.x,
+        v = (f.y - other.y) * 2,
+        d = Math.hypot(u, v);
+      const repel = max(0, 20 - d) * 0.24;
+      dx += u * repel;
+      dy += v * repel;
+    }
+    const direction = Math.atan2(dy, dx) - f.heading;
+    const speed = food ? max(7, min(35, Math.hypot(dx, dy) * 0.92)) : min(14, max(5, W * 0.065));
+    const limit = tick * (food ? 3.4 : 1.75);
+    f.heading += min(limit, max(-limit, Math.atan2(sin(direction), cos(direction))));
+    f.x += tick * speed * cos(f.heading);
+    f.y += tick * 0.5 * speed * sin(f.heading);
+    if (food && Math.hypot(f.x - food.x, (f.y - food.y) * 2) < 6) {
+      ripple(food.x, food.y, 0.7);
+      food = null;
+    }
+    koi(
+      f.x,
+      f.y,
+      f.heading,
+      t * 4 + i,
+      (portrait ? 0.7 : 1.1) * (1 - 0.13 * (i % 3)),
+      ["#fff2d7", "#f28242", "#ffcc60"][i % 3],
+      ["#fd582e", "#fff5de", "#fff7cc"][i % 3],
+    );
+  }
+  // Lily pads bob when a wave passes underneath.
+  seed = 84;
+  for (const [u, v, radius, flower] of [
+    [0.04, 0.09, 22, 1],
+    [0.15, 0.04, 12],
+    [0.01, 0.24, 13],
+    [0.19, 0.16, 8],
+    [0.5, 0.1, 11],
+    [0.95, 0.19, 17, 1],
+    [0.86, 0.1, 12],
+    [0.86, 0.26, 8],
+    [0.72, 0.18, 5],
+    [0.99, 0.68, 14],
+    [0.88, 0.79, 20, 1],
+    [0.99, 0.93, 18],
+    [0.78, 0.9, 10],
+    [0.66, 0.89, 6],
+    [0.06, 0.7, 19, 1],
+    [0.19, 0.78, 14],
+    [0.25, 0.86, 10, 1],
+    [0.1, 0.94, 20],
+    [0.05, 0.52, 8],
+  ]) {
+    const r = radius * (portrait ? 0.62 : 1),
+      x = W * u + sin(t * 0.5 + u * 6) * 1.4;
+    let y = H * v + 0.55 * cos(t * 0.7 + u * 10);
+    for (const wave of waves) {
+      const d = Math.hypot(x - wave.x, (y - wave.y) * 2.4) - 10 * (t - wave.t);
+      if (abs(d) < 5) y += sin(d * 0.6) * wave.size;
+    }
+    for (let j = -r; j <= r; j++)
+      for (let k = -floor(r / 2); k <= r / 2; k++) {
+        const d = Math.hypot(j, k * 2),
+          a = Math.atan2(k * 2, j);
+        if (d > r + 0.5 * sin(11 * a) || cos(a + u * 16) > 0.96) continue;
+        const border = d > r - 1.2,
+          vein = cos(a * 10) > 0.95;
+        dot(
+          x + j,
+          y + k,
+          border ? "+" : vein ? "/" : pick("x=:+%"),
+          teal[border ? 4 : vein ? 3 : floor(rand() * 3)],
+          0.89,
+        );
+      }
+    if (flower)
+      for (const [j, s] of ["   \\ | /   ", "  \\(@@@)/  ", " <((###))> ", "  '-===-' "].entries())
+        print(x - 6, y + j - r * 0.33 - 1, s, j === 2 ? "#ffda99" : j === 1 ? "#ffb4bf" : "#ea7f96");
+  }
+}
+
 function tokyo(t) {
   sky(t);
   seed = 412;
-  // Moon and long wisps of clouds behind Fuji.
-  for (let y = -6; y <= 6; y++)
-    for (let x = -12; x <= 12; x++) {
-      const d = Math.hypot(x, y * 2);
-      if (d < 11.9) dot(119 + x, 14 + y, pick("@#&%"), d < 10 ? "#ffbd85" : "#ff8062");
-    }
-  for (const [cx, cy, r] of [
-    [111, 17, 18],
-    [28, 20, 17],
-    [72, 12, 9],
-    [124, 22, 15],
-  ]) {
-    const drift = sin(t * 0.15 + cx) * 4;
-    for (let k = -r; k < r; k++) {
-      const h = 1 + 2 * sin((PI * (k + r)) / (2 * r)) ** 3;
-      for (let j = 0; j < h; j++) dot(cx + drift + k, cy - j, pick("-=+_"), "#cd8297", 0.6);
-    }
+  const peak = W * (portrait ? 0.42 : 0.6),
+    tower = Math.round(W * 0.795);
+  for (let x = 0; x < W; x++) {
+    const h = line - span * (0.23 + 0.55 * Math.exp(-max(0, abs(x - peak) - 3) / (span * 0.49)));
+    for (let y = Math.round(h); y < line; y++)
+      dot(x, y, pick("/:;+%"), y < h + span * 0.07 + rand() * 2 ? "#e2b6ab" : "#84708f", 0.8);
   }
-  for (let x = 2; x < 142; x++) {
-    let h = 16 + 23 * (1 - Math.exp(-max(0, abs(x - 88) - 3) / 23));
-    for (let y = Math.round(h); y < 41; y++)
-      dot(x, y, pick("/:;+%"), y < h + 4 + rand() * 2 ? "#e2b6ab" : "#676486", 0.8);
-  }
-  for (let x = 5; x < 139;) {
+  const rail = line - 5,
+    length = (portrait ? 4 : 7) * 18;
+  const nose = (train * 13) % (W + length + 12);
+  for (let x = 0; x < W;) {
     const w = floor(3 + rand() * 8),
-      top = 26 + floor(rand() * 15);
-    for (let j = 0; j < w; j++)
-      for (let y = top; y < 50; y++) {
-        const lit = rand() > 0.7;
-        dot(x + j, y, lit ? "=" : j === 0 ? "|" : y === top ? "_" : ":", lit ? pick(gold) : "#554d6b");
+      top = rail - floor(span * (0.13 + rand() * 0.31));
+    for (let j = 0; j < w; j++) {
+      for (let y = top; y <= line; y++) {
+        const lamp = rand() > 0.7;
+        const lit = lamp && sin(t * 0.6 + j * 45 + y * 2 + x) > -0.98;
+        dot(
+          x + j,
+          y,
+          lit ? "=" : j === 0 ? "|" : y === top ? "_" : ":",
+          lit ? gold[(x + y + j) % 6] : "#736888",
+        );
       }
+    }
     x += w;
   }
-  for (let y = 9; y < 48; y++) {
-    let w = 0.006 * (y - 8) ** 2;
+  const base = rail - 4;
+  for (let k = 0; k < span * 0.78; k++) {
+    const w = span * 0.196 * (1 - k / (span * 0.78)) ** 2;
     for (let x = -floor(w); x <= w; x++)
-      if (abs(x) > w - 1.3 || y % 5 === 0 || abs(x) === y % max(1, floor(w)))
-        dot(45 + x, y, "X", y % 10 < 3 ? "#ffebcb" : "#ff6235");
+      if (abs(x) > w - 1.3 || k % 5 === 0 || abs(x) === k % max(1, floor(w)))
+        dot(tower + x, base - k, "X", k % 10 < 3 ? "#ffebcb" : "#ff6337");
   }
-  print(41, 26, "[=======]", gold[5]);
-  dot(45, 8, "*", "#ff6633", 0.6 + 0.4 * sin(t * 4));
-  for (let x = 3; x < 141; x++) {
-    dot(x, 50, "=", teal[3]);
-    dot(x, 51, "-", teal[1]);
-    if (x % 16 < 2) for (let j = 52; j < 57; j++) dot(x, j, "|", teal[1]);
+  print(tower - 4, base - span * 0.45, "[=======]", gold[5]);
+  dot(tower, base - span * 0.78, "*", "#ff6633", 0.6 + 0.4 * sin(t * 4));
+  for (let x = 0; x < W; x++) {
+    const light = max(0, 1 - abs(x - nose) / 15);
+    dot(x, rail, "=", teal[3 + Math.round(2 * light)]);
+    dot(x, rail + 1, "-", light > 0.2 ? gold[5] : teal[1]);
+    if (x % 16 < 2) for (let j = rail + 2; j <= line; j++) dot(x, j, "|", light > 0.15 ? gold[4] : teal[2]);
   }
-  for (let j = 0; j < 6; j++) {
-    let x = ((t * 11) % 280) - 18 * j - 18;
-    for (let i = 0; i < 17; i++)
-      if (x + i > 3 && x + i < 141) {
-        dot(x + i, 46, "_", teal[4]);
-        dot(x + i, 47, i % 4 === 0 ? "|" : "#", i % 4 ? gold[5] : teal[2]);
-        dot(x + i, 48, "=", "#e25e43");
-        dot(x + i, 49, "-", teal[3]);
-      }
+  for (let j = 0; j < length; j += 18) {
+    const x = nose - j - 17;
+    for (let i = 0; i < 17; i++) {
+      dot(x + i, rail - 4, "_", teal[4]);
+      dot(x + i, rail - 3, i % 4 === 0 ? "|" : "#", i % 4 ? gold[5] : teal[2]);
+      dot(x + i, rail - 2, "=", "#f76746");
+      dot(x + i, rail - 1, "-", teal[3]);
+    }
   }
-  water(t, 56, 2.3);
+  halo(nose, rail - 2, 12);
+  print(nose, rail - 2, "*>", gold[7]);
+  water(t);
 }
-const scenes = [
-  [tree, "Ginkgo", "Shake the golden ginkgo"],
-  [pond, "Koi pond", "Feed the koi"],
-  [tokyo, "Tokyo", "Speed up the evening train"],
-];
+
 let index = 0,
-  time = 0,
+  time = 7,
   wind = 0,
-  wave,
   last = 0,
   paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const scenes = [
+  [tree, "Ginkgo", "Shake the ginkgo or tap the lake"],
+  [pond, "Koi pond", "Feed the koi"],
+  [tokyo, "Tokyo", "Send the train across Tokyo"],
+];
+function ripple(x, y, size = 1) {
+  if (waves.length >= 54) waves.shift();
+  waves.push({ x, y, t: time, size });
+}
+function weather(t) {
+  if (rainfall > 0) {
+    seed = 87;
+    for (let i = 0; i < W * H * 0.028 * rainfall; i++) {
+      const start = rand() * W,
+        speed = 31 + rand() * 19;
+      const bottom = index === 1 ? H : line + rand() * (H - line);
+      const phase = rand() * bottom;
+      const y = (phase + t * speed) % bottom;
+      const x = (start - y * 0.25 + W) % W;
+      dot(x, y, pick("/|."), "#9bd4f4", 0.3 + rand() * 0.38);
+      if (i < 22 && y < tick * speed) ripple((start - bottom * 0.25 + W) % W, bottom, 0.5);
+    }
+  }
+  for (const wave of waves) {
+    const age = t - wave.t;
+    for (let i = 0; i < (wave.size < 1 ? 1 : 3); i++) {
+      const r = age * 10 - i * 5;
+      if (r <= 0 || r > 32 * wave.size) continue;
+      for (let j = 0; j < r * 5; j++) {
+        const a = (j * 2 * PI) / (r * 5);
+        const y = wave.y + r * (index === 1 ? 0.41 : 0.22) * sin(a);
+        if (index === 1 || y > line)
+          dot(wave.x + r * cos(a), y, "~", teal[5], (1 - r / (32 * wave.size)) * 0.92);
+      }
+    }
+  }
+  seed = 72;
+  for (let i = 0; i < W * 0.45; i++) {
+    const px = rand() * W,
+      py = rand() * H;
+    const phase = rand() * 10;
+    const follow = pointer && i < 11 ? max(0, 1 - (t - pointer.t) / 3) : 0;
+    const x = px + (pointer ? pointer.x - px : 0) * follow + sin(t + phase) * 5,
+      y = py + (pointer ? pointer.y - py : 0) * follow + cos(t * 1.3 + phase) * 3;
+    const level = 0.52 + 0.48 * sin(t * 2 + phase * 12);
+    dot(x, y, level > 0.92 ? "*" : "+", index === 1 ? teal[5] : gold[5], level * (1 - rainfall * 0.8));
+  }
+}
 function draw() {
   chars.length = 0;
   seed = 9;
   scenes[index][0](time);
-  if (wave) {
-    let age = time - wave.time;
-    for (let i = 0; i < 3; i++) {
-      let r = age * 11 - i * 6;
-      if (r <= 0 || r > 36) continue;
-      for (let j = 0; j < 150; j++) {
-        let a = j * 0.042;
-        dot(wave.x + r * cos(a), wave.y + r * 0.34 * sin(a), "~", teal[5], (1 - r / 36) * 0.8);
-      }
-    }
-  }
+  weather(time);
   render();
+  glow();
+}
+function expire(list, test) {
+  for (let i = list.length - 1; i >= 0; i--) if (test(list[i])) list.splice(i, 1);
+}
+function advance(dt) {
+  tick = dt;
+  time += dt;
+  wind = max(0, wind - dt * 0.77);
+  train += dt * (1 + wind * 1.6);
+  rainfall += min(1, dt * 2) * (Number(rainy) - rainfall);
+  if (!rainy && rainfall < 0.005) rainfall = 0;
+  seed = 1 + floor(time * 83723);
+  if (index === 0 && rand() < dt * (wind > 0 ? 10 : 3)) shed(1, false);
+  if (index !== 1 && rand() < dt * 0.15) shooting.push({ x: rand() * W, y: rand() * line * 0.32, t: time });
+  if (index === 0 && time - flight > 32 && rand() < dt * 0.22) flight = time;
+  expire(lights, (l) => time - l.t > H * 0.25);
+  expire(falling, (l) => l.landed && time - l.landed > 2);
+  expire(waves, (w) => time - w.t > 4.3);
+  expire(shooting, (s) => time - s.t > 2);
+  if (pointer && time - pointer.t > 3) pointer = null;
+  draw();
+  tick = 0;
 }
 function animate(now) {
-  if (!paused && !dialog.open && !document.hidden && now - last > 50) {
-    let dt = min(0.1, (now - last) / 1000);
-    time += dt * (index === 2 ? 1 + wind * 2 : 1);
-    wind = max(0, wind - dt * 0.6);
+  if (!paused && !document.hidden && now - last > (dialog.open ? 160 : 56)) {
+    advance(min(0.12, (now - last) / 1000));
     last = now;
-    draw();
   }
   requestAnimationFrame(animate);
 }
+
 function pauseLabel() {
+  picture.toggleAttribute("data-paused", paused);
   byId("pauseScene").setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
   byId("pauseScene")
     .querySelector("use")
@@ -444,38 +787,75 @@ byId("pauseScene").onclick = () => {
 };
 function select(delta) {
   index = (index + delta + scenes.length) % scenes.length;
-  wave = null;
-  attraction = [0, 0];
-  pondTime = 0;
-  byId("picture").dataset.scene = index;
-  wind = 0;
-  time = 7;
+  picture.dataset.scene = index;
+  picture.setAttribute("aria-label", scenes[index][2]);
   byId("num").textContent = "0" + (index + 1);
   byId("scene").textContent = scenes[index][1];
-  byId("picture").setAttribute("aria-label", scenes[index][2]);
-  byId("picture").title = scenes[index][2];
+  wind = 0;
+  train = W * 0.057;
+  food = null;
+  lights.length = waves.length = falling.length = shooting.length = 0;
+  if (index === 0) {
+    flight = time - 4;
+    shed(42, false);
+  }
   draw();
 }
 byId("next").onclick = () => select(1);
 byId("prev").onclick = () => select(-1);
-byId("picture").onclick = (e) => {
+function position(e) {
   const box = canvas.getBoundingClientRect();
-  const x = e.detail ? ((e.clientX - box.left) / box.width) * W : 72;
-  const y = e.detail ? ((e.clientY - box.top) / box.height) * H : 36;
-  if (index === 1 || y > 55) wave = { x, y, time };
-  else wind = 2;
+  return {
+    x: ((e.clientX - box.left) * W) / box.width,
+    y: ((e.clientY - box.top) * H) / box.height,
+    t: time,
+  };
+}
+picture.onpointermove = (e) => {
+  if (paused || e.pointerType === "touch") return;
+  const next = position(e);
+  if ((index === 1 || next.y > line) && (!waves.length || time - waves.at(-1).t > 0.12))
+    ripple(next.x, next.y, 0.46);
+  pointer = next;
+};
+picture.onclick = (e) => {
+  const { x, y } = e.detail ? position(e) : { x: tx, y: line - span * 0.55 };
+  if (index === 1) {
+    food = { x, y, t: time };
+    ripple(x, y);
+  } else if (y > line) ripple(x, y);
+  else if (index === 0) {
+    wind = 2;
+    seed = floor(time * 1547);
+    if (falling.length < 155) shed(34, true);
+    if (time - flight > 2) flight = time;
+    if (x > tx - span * 0.9) floatLight(tx + (x > tx ? 0.49 : -0.62) * span, line - span * 0.27);
+
+    if (x < tx - span * 0.92 && shooting.length < 8) shooting.push({ x, y, t: time });
+  } else {
+    wind = 2;
+    if ((train * 13) % (W + (portrait ? 4 : 7) * 18 + 12) > W) train = 0;
+  }
+  if (paused) advance(0.36);
+};
+byId("rain").onclick = () => {
+  rainy = !rainy;
+  byId("rain").setAttribute("aria-pressed", rainy);
   if (paused) {
-    time += 0.6;
+    rainfall = Number(rainy);
     draw();
   }
 };
+
 document.addEventListener("keydown", (e) => {
   const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
   if (!dir) return;
   if (!dialog.open) select(dir);
   else if (!byId("photos").hidden) showPhoto(dir);
 });
-new ResizeObserver(resize).observe(canvas);
+const observer = new ResizeObserver(resize);
+observer.observe(canvas);
+observer.observe(document.querySelector("article"));
 resize();
 select(0);
 pauseLabel();
