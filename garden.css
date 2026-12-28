@@ -341,18 +341,9 @@ section p {
   width: 100vw;
   height: 100%;
   cursor: crosshair;
-  background:
-    radial-gradient(circle at var(--moon-x, 48%) var(--moon-y, 26%), #ffce844a, transparent 12%),
-    linear-gradient(#050b18, #102339 45%, #18394a var(--shore), #0d2836 calc(var(--shore) + 1%), #050c17);
+  touch-action: pan-y;
+  background: #050b18;
   overflow: hidden;
-}
-#picture[data-scene="1"] {
-  background: radial-gradient(ellipse at 63% 58%, #16434b, #06212b 54%, #030c18);
-}
-#picture[data-scene="2"] {
-  background:
-    radial-gradient(circle at var(--moon-x) var(--moon-y), #ff9d6444, transparent 18%),
-    linear-gradient(#0b0d22, #382948 45%, #553443 var(--shore), #19192c calc(var(--shore) + 1%), #060f1d);
 }
 canvas {
   display: block;
@@ -594,14 +585,6 @@ a {
   }
 }
 
-#picture[data-scene="3"] {
-  background: linear-gradient(#050918, #221940 46%, #141529 61%, #182239 var(--shore), #060c15);
-}
-#picture[data-scene="4"] {
-  background:
-    radial-gradient(ellipse at 72% 52%, #85382266, transparent 30%),
-    linear-gradient(#080e24, #272241 43%, #181123 var(--shore), #162639 calc(var(--shore) + 1%), #060e20);
-}
 #cue {
   position: absolute;
   bottom: 100%;
